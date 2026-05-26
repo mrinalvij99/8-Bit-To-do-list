@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QUEST LOG — 8-Bit To-Do</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- CRT scanline + vignette overlay -->
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <!-- Scattered background pixel decorations -->
+  <div class="bg-deco" aria-hidden="true">
+    <span class="deco star" style="top:6%;left:3%">★</span>
+    <span class="deco star" style="top:14%;right:5%">★</span>
+    <span class="deco star" style="top:38%;left:1.5%">★</span>
+    <span class="deco star" style="top:62%;right:3%">★</span>
+    <span class="deco star" style="bottom:22%;left:4%">★</span>
+    <span class="deco star" style="bottom:8%;right:6%">★</span>
+    <span class="deco coin" style="top:25%;right:2%">¢</span>
+    <span class="deco coin" style="bottom:30%;left:2%">¢</span>
+    <span class="deco coin" style="top:50%;right:5%">¢</span>
+    <span class="deco heart" style="top:45%;left:2.5%">♥</span>
+    <span class="deco heart" style="bottom:15%;right:4%">♥</span>
+    <span class="deco heart" style="top:78%;left:5%">♥</span>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       MAIN CONSOLE PANEL
+       ═══════════════════════════════════════ -->
+  <main class="console-screen">
+
+    <!-- Game HUD bar (lives / level / score) -->
+    <div class="hud-bar" aria-label="Game status">
+      <span class="hud-lives" aria-label="Lives">♥ ♥ ♥</span>
+      <span class="hud-level">LVL.01</span>
+      <span class="hud-score" id="score-display">SCORE:000000</span>
+    </div>
+
+    <!-- Title block -->
+    <header class="game-header">
+      <div class="header-rule" aria-hidden="true">╔══════════════════════════════════╗</div>
+      <h1 class="game-title">QUEST LOG</h1>
+      <p class="game-subtitle">◄ Side missions for tiny humans ►</p>
+      <div class="header-rule" aria-hidden="true">╚══════════════════════════════════╝</div>
+    </header>
+
+    <!-- Live stats counters -->
+    <div class="stats-bar" aria-live="polite" aria-label="Quest statistics">
+      <div class="stat-block">
+        <span class="stat-label">ACTIVE</span>
+        <span class="stat-val green-val" id="active-count">00</span>
+      </div>
+      <span class="stat-sep" aria-hidden="true">┃</span>
+      <div class="stat-block">
+        <span class="stat-label">CLEARED</span>
+        <span class="stat-val cyan-val" id="cleared-count">00</span>
+      </div>
+      <span class="stat-sep" aria-hidden="true">┃</span>
+      <div class="stat-block">
+        <span class="stat-label">TOTAL</span>
+        <span class="stat-val yellow-val" id="total-count">00</span>
+      </div>
+    </div>
+
+    <!-- Quest input -->
+    <section class="input-section" aria-label="Add new quest">
+      <div class="input-wrapper" id="input-wrapper">
+        <span class="input-cursor" aria-hidden="true">►</span>
+        <input
+          type="text"
+          id="task-input"
+          class="task-input"
+          placeholder="ENTER QUEST NAME..."
+          maxlength="60"
+          aria-label="Quest name input"
+          autocomplete="off"
+          spellcheck="false"
+        >
+      </div>
+      <button id="add-btn" class="pixel-btn btn-add">+ ADD</button>
+    </section>
+
+    <!-- Filter buttons -->
+    <nav class="filter-nav" aria-label="Filter quests">
+      <button class="pixel-btn filter-btn"         data-filter="active"    aria-pressed="false">ACTIVE</button>
+      <button class="pixel-btn filter-btn"         data-filter="completed" aria-pressed="false">CLEARED</button>
+      <button class="pixel-btn filter-btn active"  data-filter="all"       aria-pressed="true" >ALL</button>
+    </nav>
+
+    <!-- Quest list + empty state -->
+    <section class="quest-section" aria-label="Quest list">
+      <ul id="quest-list" class="quest-list"></ul>
+
+      <div id="empty-state" class="empty-state" aria-live="polite" hidden>
+        <pre class="cartridge-art" aria-hidden="true">╔══════════╗
+║  ░░░░░░  ║
+║  ░EMPTY░ ║
+║  ░░░░░░  ║
+╚══════════╝</pre>
+        <p class="empty-headline">[ CARTRIDGE EMPTY ]</p>
+        <p class="empty-body">No quests found, hero!</p>
+        <p class="empty-hint">▲ Type a quest name and press ADD</p>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="game-footer">
+      <span>© 1987 QUEST CORP.</span>
+      <span class="blink-text">► INSERT COIN ¢</span>
+    </footer>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
