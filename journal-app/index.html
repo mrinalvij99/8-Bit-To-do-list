@@ -1,0 +1,2863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Diary ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Dancing+Script:wght@400;500;600;700&family=Pacifico&family=Kalam:wght@300;400;700&family=Patrick+Hand&family=Indie+Flower&family=Shadows+Into+Light&family=Permanent+Marker&family=Satisfy&family=Gochi+Hand&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+<style>
+  :root {
+    --pink-light: #fce4ec;
+    --pink-mid: #f8bbd0;
+    --pink-dark: #f48fb1;
+    --pink-accent: #e91e63;
+    --cream: #fdf6e3;
+    --cream-dark: #f5ead0;
+    --leather: #c8956c;
+    --leather-dark: #a0673a;
+    --leather-shadow: #7a4a28;
+    --ring-silver: #c0c0c0;
+    --ring-shine: #e8e8e8;
+    --paper: #fefdf8;
+    --paper-line: #e8e0d0;
+    --shadow-soft: rgba(100,60,40,0.15);
+    --shadow-deep: rgba(80,40,20,0.3);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: radial-gradient(ellipse at center, #2d1b35 0%, #1a0f20 60%, #0d0810 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Caveat', cursive;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* Desk texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 2px,
+        rgba(255,255,255,0.01) 2px,
+        rgba(255,255,255,0.01) 4px
+      );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── INTRO SCREEN ── */
+  #intro-screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  #intro-screen.hidden {
+    opacity: 0;
+    transform: scale(0.95);
+    pointer-events: none;
+  }
+
+  .diary-closed {
+    width: 320px;
+    height: 420px;
+    position: relative;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.3s ease;
+    filter: drop-shadow(0 30px 60px rgba(0,0,0,0.8));
+  }
+
+  .diary-closed:hover {
+    transform: translateY(-8px) rotate(-1deg);
+  }
+
+  .diary-cover {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #c8956c 0%, #b87a4a 30%, #a0673a 60%, #8b5230 100%);
+    border-radius: 8px 20px 20px 8px;
+    position: relative;
+    overflow: hidden;
+    border: 3px solid #7a4a28;
+    box-shadow:
+      inset -4px 0 12px rgba(0,0,0,0.3),
+      inset 2px 0 6px rgba(255,200,150,0.2);
+  }
+
+  .diary-cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 3px,
+        rgba(0,0,0,0.03) 3px,
+        rgba(0,0,0,0.03) 6px
+      ),
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(0,0,0,0.02) 3px,
+        rgba(0,0,0,0.02) 6px
+      );
+  }
+
+  .diary-spine {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 28px;
+    height: 100%;
+    background: linear-gradient(90deg, #7a4a28 0%, #a0673a 40%, #8b5230 100%);
+    border-radius: 8px 0 0 8px;
+    box-shadow: inset -3px 0 8px rgba(0,0,0,0.4);
+  }
+
+  .diary-title-area {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-40%, -50%);
+    text-align: center;
+  }
+
+  .diary-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2.4rem;
+    color: var(--pink-light);
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+    line-height: 1.2;
+  }
+
+  .diary-subtitle {
+    font-family: 'Caveat', cursive;
+    font-size: 1rem;
+    color: rgba(252,228,236,0.7);
+    margin-top: 8px;
+  }
+
+  .diary-lock {
+    position: absolute;
+    bottom: 80px;
+    right: 30px;
+    width: 40px;
+    height: 50px;
+  }
+
+  .lock-body {
+    width: 40px;
+    height: 30px;
+    background: linear-gradient(135deg, #d4a017 0%, #b8860b 100%);
+    border-radius: 6px;
+    position: absolute;
+    bottom: 0;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+  }
+
+  .lock-shackle {
+    width: 24px;
+    height: 22px;
+    border: 5px solid #b8860b;
+    border-bottom: none;
+    border-radius: 12px 12px 0 0;
+    position: absolute;
+    top: 0;
+    left: 8px;
+  }
+
+  .diary-ribbon {
+    position: absolute;
+    bottom: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
+    height: 60px;
+    background: linear-gradient(180deg, var(--pink-accent), #c2185b);
+    border-radius: 0 0 4px 4px;
+  }
+
+  .diary-ribbon::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: -8px;
+    width: 0;
+    height: 0;
+    border-left: 15px solid transparent;
+    border-right: 15px solid transparent;
+    border-top: 20px solid #c2185b;
+  }
+
+  .click-hint {
+    position: absolute;
+    bottom: -80px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,0.5);
+    font-family: 'Caveat', cursive;
+    font-size: 1.2rem;
+    white-space: nowrap;
+    animation: pulse-hint 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-hint {
+    0%, 100% { opacity: 0.4; transform: translateX(-50%) translateY(0); }
+    50% { opacity: 0.8; transform: translateX(-50%) translateY(-4px); }
+  }
+
+  /* Decorative floral corners on cover */
+  .cover-corner {
+    position: absolute;
+    font-size: 2rem;
+    opacity: 0.6;
+  }
+  .cover-corner.tl { top: 40px; left: 40px; transform: rotate(-15deg); }
+  .cover-corner.tr { top: 40px; right: 20px; transform: rotate(15deg); }
+  .cover-corner.bl { bottom: 50px; left: 40px; transform: rotate(15deg); }
+  .cover-corner.br { bottom: 50px; right: 20px; transform: rotate(-15deg); }
+
+  /* ── MAIN APP ── */
+  #app {
+    position: relative;
+    z-index: 1;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+
+  #app.visible { opacity: 1; }
+
+  /* ── NOTEBOOK CONTAINER ── */
+  .notebook-container {
+    position: relative;
+    width: 900px;
+    height: 620px;
+    display: flex;
+    align-items: stretch;
+    filter: drop-shadow(0 40px 80px rgba(0,0,0,0.7));
+    transform-origin: center center;
+  }
+
+  /* Left cover/back */
+  .notebook-cover-left {
+    width: 60px;
+    min-width: 60px;
+    background: linear-gradient(180deg, #c8956c 0%, #a0673a 100%);
+    border-radius: 16px 0 0 16px;
+    box-shadow:
+      inset -6px 0 20px rgba(0,0,0,0.3),
+      inset 3px 0 8px rgba(255,200,150,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .notebook-cover-left::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 4px,
+      rgba(0,0,0,0.04) 4px,
+      rgba(0,0,0,0.04) 8px
+    );
+  }
+
+  /* Right cover */
+  .notebook-cover-right {
+    width: 60px;
+    min-width: 60px;
+    background: linear-gradient(180deg, #b87a4a 0%, #8b5230 100%);
+    border-radius: 0 16px 16px 0;
+    box-shadow:
+      inset 6px 0 20px rgba(0,0,0,0.3),
+      inset -3px 0 8px rgba(255,200,150,0.15);
+    position: relative;
+  }
+
+  /* Pages area */
+  .pages-area {
+    flex: 1;
+    display: flex;
+    position: relative;
+    overflow: hidden;
+    background: var(--paper);
+  }
+
+  /* Stitching on covers */
+  .stitching {
+    position: absolute;
+    top: 20px;
+    bottom: 20px;
+    width: 2px;
+    background: repeating-linear-gradient(
+      180deg,
+      rgba(255,255,255,0.5),
+      rgba(255,255,255,0.5) 6px,
+      transparent 6px,
+      transparent 12px
+    );
+  }
+
+  .notebook-cover-left .stitching { right: 10px; }
+  .notebook-cover-right .stitching { left: 10px; }
+
+  /* ── CENTER SPINE (no rings) ── */
+  .center-spine {
+    position: absolute;
+    top: 0; bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 10px;
+    z-index: 100;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      rgba(80,50,20,0.18) 0%,
+      rgba(140,90,40,0.22) 30%,
+      rgba(160,110,55,0.28) 50%,
+      rgba(140,90,40,0.22) 70%,
+      rgba(80,50,20,0.18) 100%
+    );
+    box-shadow:
+      -3px 0 8px rgba(0,0,0,0.10),
+       3px 0 8px rgba(0,0,0,0.10);
+  }
+
+  /* ── PAGES ── */
+  .page-wrapper {
+    position: absolute;
+    inset: 0;
+    display: flex;
+  }
+
+  .page-left, .page-right {
+    flex: 1;
+    position: relative;
+    background: var(--paper);
+    overflow: hidden;
+  }
+
+  /* Paper texture lines */
+  .page-left::before, .page-right::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      180deg,
+      transparent 0px,
+      transparent 27px,
+      var(--paper-line) 27px,
+      var(--paper-line) 28px
+    );
+    background-position: 0 40px;
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Margin line */
+  .page-left::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 60px;
+    bottom: 0;
+    width: 1px;
+    background: rgba(255,150,150,0.25);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page-right::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 60px;
+    bottom: 0;
+    width: 1px;
+    background: rgba(255,150,150,0.25);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Canvas inside each page */
+  .page-canvas-wrapper {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    cursor: crosshair;
+  }
+
+  .page-canvas-wrapper canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  /* Page number */
+  .page-number {
+    position: absolute;
+    bottom: 12px;
+    font-family: 'Caveat', cursive;
+    font-size: 0.85rem;
+    color: rgba(150,100,80,0.5);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .page-left .page-number { right: 20px; }
+  .page-right .page-number { left: 20px; }
+
+  /* Date on page */
+  .page-date {
+    position: absolute;
+    top: 12px;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: rgba(160,80,80,0.55);
+    z-index: 2;
+    pointer-events: none;
+    letter-spacing: 0.03em;
+  }
+
+  .page-left .page-date { left: 20px; }
+  .page-right .page-date { right: 20px; }
+
+  /* ── TAB DIVIDERS ── */
+  .page-tabs {
+    position: absolute;
+    right: -2px;
+    top: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    z-index: 20;
+  }
+
+  .page-tab {
+    width: 26px;
+    height: 26px;
+    border-radius: 0 5px 5px 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+    box-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    transition: width 0.2s ease, transform 0.2s ease;
+    position: relative;
+    overflow: hidden;
+    font-family: 'Caveat', cursive;
+    font-weight: 600;
+    color: rgba(60,40,20,0.7);
+  }
+
+  .page-tab:hover {
+    width: 36px;
+    transform: translateX(2px);
+  }
+
+  .page-tab.active {
+    width: 34px;
+    box-shadow: 3px 2px 6px rgba(0,0,0,0.3);
+  }
+
+  /* Tab colors — one per month */
+  .page-tab:nth-child(1)  { background: #ffb3ba; } /* Jan */
+  .page-tab:nth-child(2)  { background: #ffcba4; } /* Feb */
+  .page-tab:nth-child(3)  { background: #ffd97d; } /* Mar */
+  .page-tab:nth-child(4)  { background: #e0f0a0; } /* Apr */
+  .page-tab:nth-child(5)  { background: #b5ead7; } /* May */
+  .page-tab:nth-child(6)  { background: #a0d8ef; } /* Jun */
+  .page-tab:nth-child(7)  { background: #c5b9f5; } /* Jul */
+  .page-tab:nth-child(8)  { background: #f5b8d4; } /* Aug */
+  .page-tab:nth-child(9)  { background: #ffb347; } /* Sep */
+  .page-tab:nth-child(10) { background: #c8f5a0; } /* Oct */
+  .page-tab:nth-child(11) { background: #b8d8f8; } /* Nov */
+  .page-tab:nth-child(12) { background: #f5c6f0; } /* Dec */
+
+  /* ── PAGE FLIP ANIMATION ── */
+  .flip-container {
+    position: absolute;
+    inset: 0;
+    perspective: 1100px;
+    perspective-origin: 50% 50%;
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  .flip-page {
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    pointer-events: none;
+  }
+
+  .flip-page.flip-right {
+    right: 0;
+    transform-origin: left center;
+  }
+
+  .flip-page.flip-left {
+    left: 50%;
+    transform-origin: left center;
+  }
+
+  .flip-page-face, .flip-page-back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 0;
+  }
+
+  .flip-page-face {
+    background: var(--paper);
+  }
+
+  .flip-page-back {
+    background: var(--paper);
+    transform: rotateY(180deg);
+  }
+
+  /* Page curl shadow during flip */
+  .page-curl-shadow {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 60px;
+    background: linear-gradient(270deg, rgba(0,0,0,0.15) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .pages-area:hover .page-curl-shadow {
+    opacity: 1;
+  }
+
+  /* ── NAVIGATION ARROWS ── */
+  .nav-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.9);
+    border: 2px solid var(--pink-mid);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    z-index: 200;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    transition: all 0.2s ease;
+    backdrop-filter: blur(4px);
+  }
+
+  .nav-arrow:hover {
+    background: var(--pink-light);
+    transform: translateY(-50%) scale(1.1);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+  }
+
+  .nav-arrow:active {
+    transform: translateY(-50%) scale(0.95);
+  }
+
+  .nav-prev { left: -28px; }
+  .nav-next { right: -28px; }
+  .nav-arrow:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* ── TOOLBAR ── */
+  .toolbar {
+    position: absolute;
+    bottom: -70px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(12px);
+    border-radius: 50px;
+    padding: 10px 20px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2), 0 2px 8px rgba(0,0,0,0.1);
+    border: 1.5px solid rgba(255,180,200,0.4);
+    z-index: 150;
+    white-space: nowrap;
+  }
+
+  .toolbar-sep {
+    width: 1px;
+    height: 28px;
+    background: rgba(0,0,0,0.1);
+    margin: 0 4px;
+  }
+
+  .tool-btn {
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    background: transparent;
+    color: #555;
+    position: relative;
+  }
+
+  .tool-btn:hover {
+    background: var(--pink-light);
+    transform: scale(1.1);
+  }
+
+  .tool-btn.active {
+    background: var(--pink-mid);
+    box-shadow: 0 0 0 2px var(--pink-dark);
+  }
+
+  .tool-btn .tooltip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(50,30,40,0.85);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-family: 'Caveat', cursive;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .tool-btn:hover .tooltip { opacity: 1; }
+
+  /* ── FLOATING PANELS ── */
+  .floating-panel {
+    position: fixed;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(16px);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.2), 0 4px 12px rgba(0,0,0,0.1);
+    border: 1.5px solid rgba(255,180,200,0.3);
+    z-index: 500;
+    min-width: 220px;
+    max-width: 280px;
+    display: none;
+    animation: panel-pop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .floating-panel.visible { display: block; }
+
+  @keyframes panel-pop {
+    from { opacity: 0; transform: scale(0.85) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .panel-title {
+    font-family: 'Caveat', cursive;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-close {
+    margin-left: auto;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    color: #aaa;
+    padding: 2px 6px;
+    border-radius: 50%;
+    transition: all 0.2s;
+  }
+  .panel-close:hover { background: var(--pink-light); color: #e91e63; }
+
+  /* ── STICKER PANEL ── */
+  #sticker-panel {
+    top: 60px;
+    right: 20px;
+    max-width: 300px;
+  }
+
+  .sticker-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    max-height: 280px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .sticker-grid::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .sticker-grid::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .sticker-grid::-webkit-scrollbar-thumb {
+    background: var(--pink-mid);
+    border-radius: 4px;
+  }
+
+  .sticker-item {
+    font-size: 1.6rem;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 8px;
+    text-align: center;
+    transition: all 0.15s ease;
+    border: 1.5px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+  }
+
+  .sticker-item:hover {
+    background: var(--pink-light);
+    transform: scale(1.2);
+    border-color: var(--pink-mid);
+  }
+
+  /* Sticker category tabs */
+  .sticker-cats {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .sticker-cat-btn {
+    font-size: 0.75rem;
+    font-family: 'Caveat', cursive;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1.5px solid var(--pink-mid);
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #888;
+  }
+
+  .sticker-cat-btn.active, .sticker-cat-btn:hover {
+    background: var(--pink-mid);
+    color: #555;
+  }
+
+  /* ── TEXT PANEL ── */
+  #text-panel {
+    top: 60px;
+    left: 20px;
+  }
+
+  .font-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .font-option {
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1.5px solid transparent;
+    font-size: 1.1rem;
+    color: #555;
+  }
+
+  .font-option:hover, .font-option.active {
+    background: var(--pink-light);
+    border-color: var(--pink-mid);
+  }
+
+  .color-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .color-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2.5px solid transparent;
+    transition: all 0.15s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  }
+
+  .color-dot:hover, .color-dot.active {
+    transform: scale(1.2);
+    border-color: rgba(0,0,0,0.3);
+  }
+
+  .size-slider-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .size-slider-row label {
+    font-size: 0.8rem;
+    color: #888;
+    font-family: 'Caveat', cursive;
+    min-width: 40px;
+  }
+
+  input[type=range] {
+    flex: 1;
+    accent-color: var(--pink-accent);
+    cursor: pointer;
+  }
+
+  /* ── GIF PANEL ── */
+  #gif-panel {
+    top: 60px;
+    right: 20px;
+    width: 280px;
+  }
+
+  .gif-search-box {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .gif-search-box input {
+    flex: 1;
+    border: 1.5px solid var(--pink-mid);
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-family: 'Caveat', cursive;
+    font-size: 0.95rem;
+    outline: none;
+    background: transparent;
+    color: #555;
+  }
+
+  .gif-search-box button {
+    background: var(--pink-dark);
+    border: none;
+    border-radius: 20px;
+    padding: 6px 12px;
+    cursor: pointer;
+    color: white;
+    font-family: 'Caveat', cursive;
+    font-size: 0.9rem;
+    transition: background 0.2s;
+  }
+
+  .gif-search-box button:hover { background: var(--pink-accent); }
+
+  .gif-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    max-height: 240px;
+    overflow-y: auto;
+  }
+
+  .gif-item {
+    cursor: pointer;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    transition: all 0.15s ease;
+    aspect-ratio: 1;
+  }
+
+  .gif-item:hover { border-color: var(--pink-dark); transform: scale(1.02); }
+
+  .gif-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ── WASHI TAPE PANEL ── */
+  #washi-panel {
+    top: 60px;
+    left: 20px;
+  }
+
+  .washi-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .washi-option {
+    height: 28px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.15s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .washi-option:hover { border-color: rgba(0,0,0,0.2); transform: scale(1.02); }
+
+  /* ── POSTIT PANEL ── */
+  #postit-panel {
+    top: 60px;
+    left: 20px;
+  }
+
+  .postit-colors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .postit-color-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    box-shadow: 2px 3px 8px rgba(0,0,0,0.15);
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+  }
+
+  .postit-color-btn:hover {
+    border-color: rgba(0,0,0,0.2);
+    transform: scale(1.05) rotate(-1deg);
+  }
+
+  /* ── LAYER PANEL ── */
+  #layer-panel {
+    top: 60px;
+    right: 20px;
+    min-width: 200px;
+  }
+
+  .layer-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-size: 0.85rem;
+    color: #666;
+  }
+
+  .layer-item:hover { background: var(--pink-light); }
+  .layer-item.active { background: var(--pink-light); font-weight: 600; }
+
+  .layer-btn {
+    background: none;
+    border: 1.5px solid var(--pink-mid);
+    border-radius: 6px;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    color: #888;
+    font-family: 'Caveat', cursive;
+    transition: all 0.15s;
+  }
+
+  .layer-btn:hover { background: var(--pink-light); }
+
+  /* ── CONTEXT MENU ── */
+  #context-menu {
+    position: fixed;
+    background: rgba(255,255,255,0.97);
+    backdrop-filter: blur(12px);
+    border-radius: 14px;
+    padding: 8px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+    border: 1.5px solid rgba(255,180,200,0.4);
+    z-index: 900;
+    display: none;
+    min-width: 160px;
+  }
+
+  #context-menu.visible { display: block; }
+
+  .ctx-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Caveat', cursive;
+    font-size: 0.95rem;
+    color: #555;
+    transition: background 0.15s;
+  }
+
+  .ctx-item:hover { background: var(--pink-light); }
+  .ctx-item.danger { color: #e53935; }
+  .ctx-item.danger:hover { background: #ffebee; }
+  .ctx-sep { height: 1px; background: rgba(0,0,0,0.06); margin: 4px 0; }
+
+  /* ── PAGE INDICATOR ── */
+  .page-indicator {
+    position: absolute;
+    bottom: -50px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Caveat', cursive;
+    font-size: 0.95rem;
+    color: rgba(255,255,255,0.5);
+    white-space: nowrap;
+  }
+
+  /* ── UPLOADING OVERLAY ── */
+  .drop-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(252,228,236,0.9);
+    backdrop-filter: blur(4px);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .drop-overlay.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .drop-overlay-text {
+    font-family: 'Caveat', cursive;
+    font-size: 1.5rem;
+    color: var(--pink-accent);
+  }
+
+  /* ── SAVE INDICATOR ── */
+  #save-indicator {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255,255,255,0.9);
+    backdrop-filter: blur(8px);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-family: 'Caveat', cursive;
+    font-size: 0.9rem;
+    color: #888;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: 999;
+  }
+
+  #save-indicator.visible { opacity: 1; }
+
+  /* ── OPENING ANIMATION ── */
+  @keyframes open-book {
+    0% {
+      transform: scale(0.7) rotateX(30deg);
+      opacity: 0;
+    }
+    60% {
+      transform: scale(1.02) rotateX(-2deg);
+      opacity: 1;
+    }
+    80% {
+      transform: scale(0.99) rotateX(1deg);
+    }
+    100% {
+      transform: scale(1) rotateX(0deg);
+      opacity: 1;
+    }
+  }
+
+  .notebook-container.opening {
+    animation: open-book 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  }
+
+  /* ── FLIP ANIMATION CSS ── */
+  @keyframes flip-next {
+    0% { transform: rotateY(0deg); }
+    50% { transform: rotateY(-90deg); box-shadow: -20px 0 40px rgba(0,0,0,0.2); }
+    100% { transform: rotateY(-180deg); }
+  }
+
+  @keyframes flip-prev {
+    0% { transform: rotateY(-180deg); }
+    50% { transform: rotateY(-90deg); box-shadow: -20px 0 40px rgba(0,0,0,0.2); }
+    100% { transform: rotateY(0deg); }
+  }
+
+  .flip-animating {
+    animation: flip-next 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  .flip-animating-back {
+    animation: flip-prev 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  /* ── WASHI TAPE RENDERED ── */
+  .washi-rendered {
+    position: absolute;
+    cursor: move;
+    z-index: 30;
+    transform-origin: center center;
+    touch-action: none;
+  }
+
+  /* ── POST-IT RENDERED ── */
+  .postit-rendered {
+    position: absolute;
+    cursor: move;
+    z-index: 30;
+    min-width: 120px;
+    min-height: 100px;
+    padding: 12px;
+    border-radius: 2px;
+    box-shadow: 3px 6px 18px rgba(0,0,0,0.15), 1px 2px 4px rgba(0,0,0,0.1);
+    touch-action: none;
+    transform-origin: center center;
+    font-family: 'Kalam', cursive;
+    font-size: 1rem;
+    color: rgba(0,0,0,0.7);
+    outline: none;
+  }
+
+  .postit-rendered::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: rgba(0,0,0,0.06);
+  }
+
+  /* ── ACTIVE CANVAS INDICATOR ── */
+  .page-left.active-canvas, .page-right.active-canvas {
+    box-shadow: inset 0 0 0 2px rgba(233,30,99,0.15);
+  }
+
+  /* ── SCROLLBAR GLOBAL ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--pink-mid); border-radius: 6px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 960px) {
+    .notebook-container {
+      width: calc(100vw - 40px);
+      height: calc((100vw - 40px) * 0.69);
+      max-width: 900px;
+    }
+  }
+
+  /* Subtle page shadow on right edge */
+  .pages-area::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 40px;
+    background: linear-gradient(270deg, rgba(0,0,0,0.06) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* Center divider shadow */
+
+  /* Input for file upload, hidden */
+  #file-input { display: none; }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(12px);
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-family: 'Caveat', cursive;
+    font-size: 1rem;
+    color: #555;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    border: 1.5px solid rgba(255,180,200,0.3);
+    transform: translateX(120%);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 9999;
+    max-width: 240px;
+  }
+
+  .toast.show { transform: translateX(0); }
+
+  /* Font size badge */
+  .font-size-badge {
+    background: var(--pink-light);
+    border-radius: 12px;
+    padding: 2px 8px;
+    font-family: 'Caveat', cursive;
+    font-size: 0.85rem;
+    color: #888;
+    min-width: 32px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- INTRO SCREEN -->
+<div id="intro-screen">
+  <div class="diary-closed" id="diary-closed-btn">
+    <div class="diary-cover">
+      <div class="diary-spine"></div>
+      <div class="diary-title-area">
+        <div class="diary-title">My Diary</div>
+        <div class="diary-subtitle">✨ click to open ✨</div>
+      </div>
+      <div class="cover-corner tl">🌸</div>
+      <div class="cover-corner tr">🌷</div>
+      <div class="cover-corner bl">🍃</div>
+      <div class="cover-corner br">🌹</div>
+      <div class="diary-lock">
+        <div class="lock-shackle"></div>
+        <div class="lock-body"></div>
+      </div>
+      <div class="diary-ribbon"></div>
+    </div>
+    <div class="click-hint">tap to open your diary</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div class="notebook-container" id="notebook">
+
+    <!-- Left leather cover -->
+    <div class="notebook-cover-left">
+      <div class="stitching"></div>
+      <div class="page-tabs" id="left-tabs"></div>
+    </div>
+
+    <!-- Pages area -->
+    <div class="pages-area" id="pages-area">
+
+      <!-- Left page -->
+      <div class="page-left" id="page-left">
+        <span class="page-date" id="page-date-left"></span>
+        <div class="page-canvas-wrapper" id="canvas-wrapper-left">
+          <canvas id="canvas-left"></canvas>
+        </div>
+        <span class="page-number" id="page-num-left">1</span>
+        <div class="drop-overlay" id="drop-overlay-left">
+          <div style="font-size:3rem">📷</div>
+          <div class="drop-overlay-text">Drop image here</div>
+        </div>
+      </div>
+
+      <!-- Right page -->
+      <div class="page-right" id="page-right">
+        <span class="page-date" id="page-date-right"></span>
+        <div class="page-canvas-wrapper" id="canvas-wrapper-right">
+          <canvas id="canvas-right"></canvas>
+        </div>
+        <span class="page-number" id="page-num-right">2</span>
+        <div class="drop-overlay" id="drop-overlay-right">
+          <div style="font-size:3rem">📷</div>
+          <div class="drop-overlay-text">Drop image here</div>
+        </div>
+      </div>
+
+      <!-- Flip animation layer -->
+      <div class="flip-container" id="flip-container"></div>
+
+      <!-- Page curl shadow -->
+      <div class="page-curl-shadow"></div>
+    </div>
+
+    <!-- Right leather cover -->
+    <div class="notebook-cover-right">
+      <div class="stitching"></div>
+    </div>
+
+    <!-- Center spine (no rings) -->
+    <div class="center-spine"></div>
+
+    <!-- Navigation arrows -->
+    <button class="nav-arrow nav-prev" id="nav-prev">‹</button>
+    <button class="nav-arrow nav-next" id="nav-next">›</button>
+
+    <!-- Page indicator -->
+    <div class="page-indicator" id="page-indicator">Page 1–2</div>
+
+    <!-- Floating toolbar (inside notebook so bottom:-70px is relative to it) -->
+    <div class="toolbar" id="toolbar">
+      <button class="tool-btn" id="tool-text" onclick="setTool('text')">
+        ✍️<span class="tooltip">Add Text</span>
+      </button>
+      <button class="tool-btn" id="tool-image" onclick="triggerImageUpload()">
+        🖼️<span class="tooltip">Add Image</span>
+      </button>
+      <button class="tool-btn" id="tool-sticker" onclick="togglePanel('sticker-panel')">
+        🌸<span class="tooltip">Stickers</span>
+      </button>
+      <button class="tool-btn" id="tool-gif" onclick="togglePanel('gif-panel')">
+        🎬<span class="tooltip">GIFs</span>
+      </button>
+      <div class="toolbar-sep"></div>
+      <button class="tool-btn" id="tool-washi" onclick="togglePanel('washi-panel')">
+        🎀<span class="tooltip">Washi Tape</span>
+      </button>
+      <button class="tool-btn" id="tool-postit" onclick="togglePanel('postit-panel')">
+        📝<span class="tooltip">Post-it</span>
+      </button>
+      <div class="toolbar-sep"></div>
+      <button class="tool-btn" id="tool-select" onclick="setTool('select')">
+        🖱️<span class="tooltip">Select</span>
+      </button>
+      <button class="tool-btn" id="tool-text-options" onclick="togglePanel('text-panel')">
+        🔤<span class="tooltip">Text Style</span>
+      </button>
+      <button class="tool-btn" id="tool-layers" onclick="togglePanel('layer-panel')">
+        📚<span class="tooltip">Layers</span>
+      </button>
+      <div class="toolbar-sep"></div>
+      <button class="tool-btn" onclick="deleteSelected()">
+        🗑️<span class="tooltip">Delete</span>
+      </button>
+      <button class="tool-btn" onclick="duplicateSelected()">
+        📋<span class="tooltip">Duplicate</span>
+      </button>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ── FLOATING PANELS ── -->
+
+<!-- Sticker Panel -->
+<div class="floating-panel" id="sticker-panel">
+  <div class="panel-title">🌸 Stickers <button class="panel-close" onclick="closePanel('sticker-panel')">×</button></div>
+  <div class="sticker-cats">
+    <button class="sticker-cat-btn active" onclick="showStickerCat('cute', this)">Cute</button>
+    <button class="sticker-cat-btn" onclick="showStickerCat('nature', this)">Nature</button>
+    <button class="sticker-cat-btn" onclick="showStickerCat('food', this)">Food</button>
+    <button class="sticker-cat-btn" onclick="showStickerCat('mood', this)">Mood</button>
+    <button class="sticker-cat-btn" onclick="showStickerCat('scrap', this)">Scrap</button>
+  </div>
+  <div class="sticker-grid" id="sticker-grid"></div>
+</div>
+
+<!-- Text Panel -->
+<div class="floating-panel" id="text-panel">
+  <div class="panel-title">✍️ Text Style <button class="panel-close" onclick="closePanel('text-panel')">×</button></div>
+  <div class="font-grid" id="font-grid"></div>
+  <div class="toolbar-sep" style="margin:8px 0;height:1px;width:100%"></div>
+  <div class="color-grid" id="color-grid"></div>
+  <div class="size-slider-row">
+    <label>Size</label>
+    <input type="range" min="12" max="72" value="22" id="font-size-slider" oninput="updateFontSize(this.value)">
+    <span class="font-size-badge" id="font-size-label">22</span>
+  </div>
+  <div class="size-slider-row" style="margin-top:6px">
+    <label>Rotate</label>
+    <input type="range" min="-180" max="180" value="0" id="rotation-slider" oninput="updateRotation(this.value)">
+    <span class="font-size-badge" id="rotation-label">0°</span>
+  </div>
+</div>
+
+<!-- GIF Panel -->
+<div class="floating-panel" id="gif-panel">
+  <div class="panel-title">🎬 GIFs <button class="panel-close" onclick="closePanel('gif-panel')">×</button></div>
+  <div class="gif-search-box">
+    <input type="text" id="gif-search-input" placeholder="Search GIFs..." onkeydown="if(event.key==='Enter')searchGifs()">
+    <button onclick="searchGifs()">Search</button>
+  </div>
+  <div class="gif-grid" id="gif-grid">
+    <div style="grid-column:span 2;text-align:center;color:#bbb;font-family:Caveat,cursive;padding:20px">
+      Search for GIFs above ✨
+    </div>
+  </div>
+</div>
+
+<!-- Washi Panel -->
+<div class="floating-panel" id="washi-panel">
+  <div class="panel-title">🎀 Washi Tape <button class="panel-close" onclick="closePanel('washi-panel')">×</button></div>
+  <div class="washi-options" id="washi-options"></div>
+</div>
+
+<!-- Post-it Panel -->
+<div class="floating-panel" id="postit-panel">
+  <div class="panel-title">📝 Post-it Notes <button class="panel-close" onclick="closePanel('postit-panel')">×</button></div>
+  <div class="postit-colors" id="postit-colors"></div>
+</div>
+
+<!-- Layer Panel -->
+<div class="floating-panel" id="layer-panel">
+  <div class="panel-title">📚 Layers <button class="panel-close" onclick="closePanel('layer-panel')">×</button></div>
+  <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px">
+    <button class="layer-btn" onclick="bringForward()">⬆️ Bring Forward</button>
+    <button class="layer-btn" onclick="sendBackward()">⬇️ Send Backward</button>
+    <button class="layer-btn" onclick="bringToFront()">⏫ Bring to Front</button>
+    <button class="layer-btn" onclick="sendToBack()">⏬ Send to Back</button>
+  </div>
+  <div class="toolbar-sep" style="margin:8px 0;height:1px;width:100%"></div>
+  <div id="layer-list" style="display:flex;flex-direction:column;gap:4px;max-height:200px;overflow-y:auto"></div>
+</div>
+
+<!-- Context Menu -->
+<div id="context-menu">
+  <div class="ctx-item" onclick="ctxBringForward()">⬆️ Bring Forward</div>
+  <div class="ctx-item" onclick="ctxSendBackward()">⬇️ Send Backward</div>
+  <div class="ctx-item" onclick="ctxDuplicate()">📋 Duplicate</div>
+  <div class="ctx-item" onclick="ctxLock()">🔒 Lock / Unlock</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item danger" onclick="ctxDelete()">🗑️ Delete</div>
+</div>
+
+<!-- Save indicator -->
+<div id="save-indicator">✓ Saved</div>
+
+<!-- Hidden file input -->
+<input type="file" id="file-input" accept="image/*" onchange="handleFileUpload(event)">
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let currentSpread = 0;
+
+// ── MONTH / PAGE STRUCTURE ──────────────────────
+const MONTHS = [
+  { name: 'January',   short: 'Jan', days: 31 },
+  { name: 'February',  short: 'Feb', days: 28 },
+  { name: 'March',     short: 'Mar', days: 31 },
+  { name: 'April',     short: 'Apr', days: 30 },
+  { name: 'May',       short: 'May', days: 31 },
+  { name: 'June',      short: 'Jun', days: 30 },
+  { name: 'July',      short: 'Jul', days: 31 },
+  { name: 'August',    short: 'Aug', days: 31 },
+  { name: 'September', short: 'Sep', days: 30 },
+  { name: 'October',   short: 'Oct', days: 31 },
+  { name: 'November',  short: 'Nov', days: 30 },
+  { name: 'December',  short: 'Dec', days: 31 },
+];
+
+// Cumulative spread start index for each month
+const monthStartSpreads = [];
+(function buildMonthOffsets() {
+  let acc = 0;
+  for (const m of MONTHS) {
+    monthStartSpreads.push(acc);
+    acc += Math.ceil(m.days / 2);
+  }
+})();
+
+const totalSpreads = monthStartSpreads[11] + Math.ceil(MONTHS[11].days / 2); // 186
+
+// Given a global spread index, return the month and day info
+function getSpreadInfo(spreadIdx) {
+  let mi = 0;
+  for (let i = MONTHS.length - 1; i >= 0; i--) {
+    if (spreadIdx >= monthStartSpreads[i]) { mi = i; break; }
+  }
+  const month = MONTHS[mi];
+  const spreadInMonth = spreadIdx - monthStartSpreads[mi];
+  const day1 = spreadInMonth * 2 + 1;
+  const day2 = day1 + 1;
+  return { mi, month, day1, day2: day2 <= month.days ? day2 : null };
+}
+let activeSide = 'left';     // which page is being edited
+let currentTool = 'select';
+let currentFont = 'Caveat';
+let currentColor = '#2c1810';
+let currentFontSize = 22;
+let canvasLeft = null;
+let canvasRight = null;
+let isFlipping = false;
+
+// Page data: each spread has left+right page canvases
+const pageData = {};  // key: pageIndex (0..19), value: JSON canvas state
+
+// Text editing
+let isAddingText = false;
+let activeCanvas = null;
+
+// GIF API key (public Giphy key for demos)
+const GIPHY_KEY = 'dc6zaTOxFJmzC';
+
+// Colors palette
+const TEXT_COLORS = [
+  '#2c1810','#4a3728','#8b5230','#c0392b','#e91e63',
+  '#9c27b0','#3f51b5','#2196f3','#009688','#4caf50',
+  '#ff9800','#795548','#607d8b','#ffffff','#f8bbd0',
+];
+
+// Fonts
+const FONTS = [
+  { name: 'Caveat', label: 'Caveat' },
+  { name: 'Dancing Script', label: 'Dancing Script' },
+  { name: 'Kalam', label: 'Kalam' },
+  { name: 'Pacifico', label: 'Pacifico' },
+  { name: 'Indie Flower', label: 'Indie Flower' },
+  { name: 'Permanent Marker', label: 'Permanent Marker' },
+  { name: 'Satisfy', label: 'Satisfy' },
+  { name: 'Patrick Hand', label: 'Patrick Hand' },
+];
+
+// Stickers
+const STICKERS = {
+  cute: ['🌸','💕','🦋','🌈','⭐','🎀','💫','🌙','☁️','🌺','🦄','💖','🌟','✨','🍀','🌻','💗','🎵','🌷','🌼','🫶','💝','🎊','🎉','🪄','🧸','🎠','🌸'],
+  nature: ['🌿','🍃','🌱','🌲','🌳','🌾','🍁','🍂','🌊','🏔️','🌸','🌺','🌻','🌹','🌷','🦋','🐝','🐞','🌈','⛅','🌙','⭐','🌟','🌤️'],
+  food: ['🍰','🧁','🍩','🍪','🍓','🍒','🍑','🍋','🍊','🍎','🍇','🫐','🍫','🍬','🍭','🧃','🍵','☕','🧋','🍦','🎂','🥐','🍞','🥧'],
+  mood: ['😊','🥰','😍','🤩','😄','😂','🥺','😢','😤','😎','🤔','💭','❤️','🧡','💛','💚','💙','💜','🖤','🤍','💯','🔥','💪','✌️'],
+  scrap: ['📌','📍','✂️','📎','🗂️','📁','📷','🖊️','📖','🔖','🏷️','🗒️','📋','🗓️','📅','⏰','🎁','🎈','🎨','🖼️','🪄','🔮','🧩','🎲'],
+};
+
+// Washi tapes
+const WASHI_TAPES = [
+  { bg: '#fce4ec', pattern: 'repeating-linear-gradient(90deg,#f8bbd0 0px,#f8bbd0 8px,#fce4ec 8px,#fce4ec 16px)', label: 'Pink Stripe' },
+  { bg: '#e3f2fd', pattern: 'repeating-linear-gradient(45deg,#bbdefb 0px,#bbdefb 4px,#e3f2fd 4px,#e3f2fd 12px)', label: 'Blue Check' },
+  { bg: '#f3e5f5', pattern: 'repeating-linear-gradient(90deg,transparent 0,transparent 10px,#ce93d8 10px,#ce93d8 11px)', label: 'Purple Lines' },
+  { bg: '#fff8e1', pattern: 'repeating-linear-gradient(45deg,#ffe082 0,#ffe082 6px,#fff8e1 6px,#fff8e1 14px)', label: 'Gold Diagonal' },
+  { bg: '#e8f5e9', pattern: 'repeating-linear-gradient(90deg,#a5d6a7 0px,#a5d6a7 6px,#e8f5e9 6px,#e8f5e9 16px)', label: 'Mint Stripe' },
+  { bg: '#fff3e0', pattern: 'repeating-radial-gradient(circle,#ffcc80 0px,#ffcc80 3px,#fff3e0 3px,#fff3e0 10px)', label: 'Orange Dots' },
+];
+
+// Post-it colors
+const POSTIT_COLORS = [
+  { bg: '#fff9c4', shadow: '#f9a825', emoji: '📌' },
+  { bg: '#ffccbc', shadow: '#e64a19', emoji: '🧡' },
+  { bg: '#f8bbd0', shadow: '#c2185b', emoji: '💕' },
+  { bg: '#e1bee7', shadow: '#7b1fa2', emoji: '💜' },
+  { bg: '#c8e6c9', shadow: '#388e3c', emoji: '💚' },
+  { bg: '#b3e5fc', shadow: '#0277bd', emoji: '💙' },
+];
+
+// ═══════════════════════════════════════════════
+// INDEXEDDB (DEXIE-LIKE SIMPLE WRAPPER)
+// ═══════════════════════════════════════════════
+let db;
+
+async function initDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('MyDiaryDB', 1);
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => { db = request.result; resolve(db); };
+    request.onupgradeneeded = (e) => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('pages')) {
+        d.createObjectStore('pages', { keyPath: 'pageId' });
+      }
+      if (!d.objectStoreNames.contains('htmlElements')) {
+        d.createObjectStore('htmlElements', { keyPath: 'pageId' });
+      }
+    };
+  });
+}
+
+async function savePage(pageId, canvasJSON, htmlContent) {
+  return new Promise((resolve) => {
+    const tx = db.transaction(['pages', 'htmlElements'], 'readwrite');
+    tx.objectStore('pages').put({ pageId, canvasJSON, updatedAt: Date.now() });
+    tx.objectStore('htmlElements').put({ pageId, htmlContent, updatedAt: Date.now() });
+    tx.oncomplete = () => resolve();
+  });
+}
+
+async function loadPage(pageId) {
+  return new Promise((resolve) => {
+    const tx = db.transaction(['pages', 'htmlElements'], 'readonly');
+    let canvasJSON = null, htmlContent = '';
+    const r1 = tx.objectStore('pages').get(pageId);
+    r1.onsuccess = () => { if (r1.result) canvasJSON = r1.result.canvasJSON; };
+    const r2 = tx.objectStore('htmlElements').get(pageId);
+    r2.onsuccess = () => { if (r2.result) htmlContent = r2.result.htmlContent; };
+    tx.oncomplete = () => resolve({ canvasJSON, htmlContent });
+  });
+}
+
+// ═══════════════════════════════════════════════
+// INIT CANVASES
+// ═══════════════════════════════════════════════
+function getPageDims() {
+  const wL = document.getElementById('canvas-wrapper-left');
+  const wR = document.getElementById('canvas-wrapper-right');
+  // offsetWidth/Height are unaffected by CSS transforms; use them for accuracy
+  const w = wL.offsetWidth || wR.offsetWidth || 380;
+  const h = wL.offsetHeight || wR.offsetHeight || 540;
+  return { w, h };
+}
+
+function initCanvases() {
+  const { w, h } = getPageDims();
+
+  if (canvasLeft) { canvasLeft.dispose(); }
+  if (canvasRight) { canvasRight.dispose(); }
+
+  canvasLeft = new fabric.Canvas('canvas-left', {
+    width: w, height: h,
+    backgroundColor: 'transparent',
+    selection: true,
+    preserveObjectStacking: true,
+  });
+
+  canvasRight = new fabric.Canvas('canvas-right', {
+    width: w, height: h,
+    backgroundColor: 'transparent',
+    selection: true,
+    preserveObjectStacking: true,
+  });
+
+  setupCanvasEvents(canvasLeft, 'left');
+  setupCanvasEvents(canvasRight, 'right');
+}
+
+function setupCanvasEvents(canvas, side) {
+  // Click to add text
+  canvas.on('mouse:down', (opt) => {
+    if (currentTool === 'text' && !opt.target) {
+      const pointer = canvas.getPointer(opt.e);
+      addTextAtPoint(canvas, pointer.x, pointer.y, side);
+      setTool('select');
+    }
+  });
+
+  // Track active canvas
+  canvas.on('mouse:down', () => {
+    activeSide = side;
+    activeCanvas = canvas;
+    document.getElementById('page-left').classList.toggle('active-canvas', side === 'left');
+    document.getElementById('page-right').classList.toggle('active-canvas', side === 'right');
+  });
+
+  // Autosave on modifications
+  let saveTimer;
+  const scheduleAutoSave = () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => autoSave(), 1500);
+  };
+
+  canvas.on('object:modified', scheduleAutoSave);
+  canvas.on('object:added', scheduleAutoSave);
+  canvas.on('object:removed', scheduleAutoSave);
+
+  // Context menu
+  canvas.on('mouse:down', (opt) => {
+    if (opt.e.button === 2) {
+      opt.e.preventDefault();
+      showContextMenu(opt.e.clientX, opt.e.clientY);
+    }
+  });
+
+  canvas.wrapperEl.addEventListener('contextmenu', e => e.preventDefault());
+
+  // Update layer panel on selection
+  canvas.on('selection:created', updateLayerPanel);
+  canvas.on('selection:updated', updateLayerPanel);
+  canvas.on('selection:cleared', () => {
+    document.getElementById('layer-list').innerHTML = '';
+  });
+}
+
+
+// ═══════════════════════════════════════════════
+// PAGE TABS
+// ═══════════════════════════════════════════════
+function renderTabs() {
+  const container = document.getElementById('left-tabs');
+  container.innerHTML = '';
+  MONTHS.forEach((m, i) => {
+    const tab = document.createElement('div');
+    tab.className = 'page-tab' + (i === 0 ? ' active' : '');
+    tab.textContent = m.short;
+    tab.title = m.name;
+    tab.dataset.month = i;
+    tab.onclick = () => jumpToSpread(monthStartSpreads[i]);
+    container.appendChild(tab);
+  });
+}
+
+function updateActiveTab(mi) {
+  document.querySelectorAll('.page-tab').forEach((tab, i) => {
+    tab.classList.toggle('active', i === mi);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// PAGE NAVIGATION
+// ═══════════════════════════════════════════════
+async function goNext() {
+  if (isFlipping || currentSpread >= totalSpreads - 1) return;
+  await saveCurrentSpread();
+  playPageSound();
+  await animateFlip('next');
+  currentSpread++;
+  await loadSpread(currentSpread);
+  updateNavUI();
+}
+
+async function goPrev() {
+  if (isFlipping || currentSpread <= 0) return;
+  await saveCurrentSpread();
+  playPageSound();
+  await animateFlip('prev');
+  currentSpread--;
+  await loadSpread(currentSpread);
+  updateNavUI();
+}
+
+async function jumpToSpread(index) {
+  if (isFlipping || index === currentSpread) return;
+  await saveCurrentSpread();
+  currentSpread = Math.max(0, Math.min(totalSpreads - 1, index));
+  await loadSpread(currentSpread);
+  updateNavUI();
+}
+
+function updateNavUI() {
+  document.getElementById('nav-prev').disabled = currentSpread === 0;
+  document.getElementById('nav-next').disabled = currentSpread >= totalSpreads - 1;
+
+  const { mi, month, day1, day2 } = getSpreadInfo(currentSpread);
+
+  document.getElementById('page-date-left').textContent  = `${month.name} ${day1}`;
+  document.getElementById('page-date-right').textContent = day2 ? `${month.name} ${day2}` : '';
+  document.getElementById('page-num-left').textContent   = day1;
+  document.getElementById('page-num-right').textContent  = day2 ?? '';
+  document.getElementById('page-indicator').textContent  =
+    `${month.name} · Day ${day1}${day2 ? '–' + day2 : ''}`;
+
+  updateActiveTab(mi);
+}
+
+// ═══════════════════════════════════════════════
+// FLIP ANIMATION
+// ═══════════════════════════════════════════════
+function animateFlip(direction, dragProgress = null) {
+  return new Promise((resolve) => {
+    isFlipping = true;
+    const pagesArea = document.getElementById('pages-area');
+    const container = document.getElementById('flip-container');
+    const pw = pagesArea.offsetWidth / 2;
+    const ph = pagesArea.offsetHeight;
+
+    // 3D perspective container for realistic depth
+    const perspectiveEl = document.createElement('div');
+    perspectiveEl.style.cssText = `
+      position:absolute; top:0; left:0;
+      width:100%; height:100%;
+      perspective:1200px;
+      perspective-origin:50% 50%;
+      z-index:60;
+      pointer-events:none;
+    `;
+    container.appendChild(perspectiveEl);
+
+    // Container for all segments
+    const flipEl = document.createElement('div');
+    flipEl.style.cssText = `
+      position:absolute; top:0;
+      height:${ph}px; width:${pw}px;
+      pointer-events:none;
+      ${direction === 'next' ? `left:${pw}px;` : `left:0;`}
+      transform-style:preserve-3d;
+      will-change:transform;
+    `;
+    perspectiveEl.appendChild(flipEl);
+
+    // Mesh: 12 vertical segments for fine-grained curvature
+    const SEGMENTS = 12;
+    const segmentWidth = pw / SEGMENTS;
+    const segments = [];
+
+    for (let i = 0; i < SEGMENTS; i++) {
+      const seg = document.createElement('div');
+      seg.style.cssText = `
+        position:absolute; top:0; height:100%;
+        width:${segmentWidth}px; left:${i * segmentWidth}px;
+        transform-style:preserve-3d;
+      `;
+
+      // Front face with paper texture
+      const front = document.createElement('div');
+      front.style.cssText = `
+        position:absolute; inset:0; backface-visibility:hidden;
+        background:
+          repeating-linear-gradient(180deg,
+            transparent 0px, transparent 27px,
+            rgba(220,208,190,0.5) 27px, rgba(220,208,190,0.5) 28px),
+          linear-gradient(180deg, #fefdf8, #faf4e8);
+        box-shadow: inset -1px 0 1px rgba(0,0,0,0.1);
+      `;
+
+      // Back face (reverse side of paper)
+      const back = document.createElement('div');
+      back.style.cssText = `
+        position:absolute; inset:0; backface-visibility:hidden; transform:rotateY(180deg);
+        background:
+          repeating-linear-gradient(180deg,
+            transparent 0px, transparent 27px,
+            rgba(210,195,170,0.4) 27px, rgba(210,195,170,0.4) 28px),
+          linear-gradient(180deg, #fdf8ee, #f5edd8);
+      `;
+
+      // Page thickness edge (visible as page curls)
+      const edge = document.createElement('div');
+      edge.style.cssText = `
+        position:absolute; top:0; bottom:0; width:2px;
+        background:linear-gradient(to bottom, #f5ead0, #e8dcc8, #d8cdb8);
+        right:0;
+        transform-style:preserve-3d;
+      `;
+
+      seg.appendChild(front);
+      seg.appendChild(back);
+      seg.appendChild(edge);
+      flipEl.appendChild(seg);
+      segments.push({ el: seg, front, back, edge, index: i });
+    }
+
+    // Shadow layers that follow the page curve
+    const shadowEl = document.createElement('div');
+    shadowEl.style.cssText = `
+      position:absolute; top:0; height:100%; z-index:59; pointer-events:none;
+      ${direction === 'next' ? 'left:0; width:50%;' : 'right:0; width:50%;'}
+    `;
+    container.appendChild(shadowEl);
+
+    const DURATION = 1300;
+    const start = performance.now();
+
+    function easeFlip(t) {
+      if (t < 0.18) {
+        const p = t / 0.18;
+        return 0.11 * p * p * p;
+      } else if (t < 0.80) {
+        const p = (t - 0.18) / 0.62;
+        return 0.11 + 0.78 * p;
+      } else {
+        const p = (t - 0.80) / 0.20;
+        return 0.89 + 0.11 * (1 - Math.pow(1 - p, 4));
+      }
+    }
+
+    function deformSegment(seg, progress, normalizedPos, direction) {
+      // normalizedPos: 0 (hinge) → 1 (trailing edge)
+      // progress: 0 (flat) → 1 (fully flipped)
+
+      // Total rotation angle
+      const maxRotation = direction === 'next' ? -180 : 180;
+
+      // Hinge-based rotation: edge rotates fully, rest follows with easing
+      const hingeInfluence = Math.pow(1 - normalizedPos, 2);
+      const segmentRotation = progress * maxRotation * hingeInfluence;
+
+      // Curve phase (peaks at 90°): drives curvature and edge visibility
+      const curlPhase = Math.sin(Math.abs(segmentRotation) * Math.PI / 180);
+
+      // Paper bend: creates natural arc as page moves through space
+      const bendCurve = Math.sin(progress * Math.PI) * (1 - normalizedPos);
+      const bendRotation = bendCurve * 45;
+
+      // Lift from surface as page curves (creates 3D arc effect)
+      const liftHeight = Math.sin(progress * Math.PI) * ph * 0.3 * (1 - normalizedPos * 0.5);
+
+      // Horizontal translation along curve (leading edge moves more)
+      const sweepDistance = progress * pw * normalizedPos * 0.15;
+      const horizontalShift = direction === 'next' ? -sweepDistance : sweepDistance;
+
+      // Apply combined transforms: rotation + bend + lift
+      seg.el.style.transform = `
+        rotateY(${segmentRotation}deg)
+        rotateZ(${bendRotation}deg)
+        translateY(${liftHeight}px)
+        translateX(${horizontalShift}px)
+      `;
+
+      // Page thickness edge opacity and position
+      const thicknessVisible = curlPhase * (1 - normalizedPos * 0.3);
+      seg.edge.style.opacity = thicknessVisible;
+
+      // Shadow deepens at the fold where page curves most
+      const foldIntensity = Math.max(0, Math.sin(progress * Math.PI) * (1 - normalizedPos));
+      return foldIntensity;
+    }
+
+    function animate(now) {
+      const elapsed = Math.min(now - start, DURATION);
+      const t = elapsed / DURATION;
+      const ease = easeFlip(t);
+
+      // Apply mesh deformation to each segment
+      let maxIntensity = 0;
+      for (let i = 0; i < segments.length; i++) {
+        const seg = segments[i];
+        const normalizedPos = i / (SEGMENTS - 1);
+        const intensity = deformSegment(seg, ease, normalizedPos, direction);
+        maxIntensity = Math.max(maxIntensity, intensity);
+      }
+
+      // Shadow cast on the page beneath, following the curl
+      const shadowStrength = maxIntensity * 0.35;
+      shadowEl.style.background = direction === 'next'
+        ? `linear-gradient(270deg, rgba(0,0,0,${shadowStrength}) 0%, rgba(0,0,0,${shadowStrength*0.15}) 75%, transparent 100%)`
+        : `linear-gradient(90deg, rgba(0,0,0,${shadowStrength}) 0%, rgba(0,0,0,${shadowStrength*0.15}) 75%, transparent 100%)`;
+
+      if (elapsed < DURATION) {
+        requestAnimationFrame(animate);
+      } else {
+        container.removeChild(perspectiveEl);
+        container.removeChild(shadowEl);
+        isFlipping = false;
+        resolve();
+      }
+    }
+
+    requestAnimationFrame(animate);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// PAGE PERSISTENCE
+// ═══════════════════════════════════════════════
+async function saveCurrentSpread() {
+  const leftId = currentSpread * 2;
+  const rightId = currentSpread * 2 + 1;
+
+  const leftHTML = collectHtmlElements('left');
+  const rightHTML = collectHtmlElements('right');
+
+  await savePage(leftId, canvasLeft.toJSON(), leftHTML);
+  await savePage(rightId, canvasRight.toJSON(), rightHTML);
+}
+
+async function loadSpread(spreadIndex) {
+  const leftId = spreadIndex * 2;
+  const rightId = spreadIndex * 2 + 1;
+
+  canvasLeft.clear();
+  canvasRight.clear();
+  clearHtmlElements('left');
+  clearHtmlElements('right');
+
+  const [leftData, rightData] = await Promise.all([
+    loadPage(leftId),
+    loadPage(rightId),
+  ]);
+
+  if (leftData.canvasJSON && leftData.canvasJSON.objects && leftData.canvasJSON.objects.length > 0) {
+    await new Promise(r => canvasLeft.loadFromJSON(leftData.canvasJSON, () => {
+      canvasLeft.renderAll();
+      r();
+    }));
+  }
+
+  if (rightData.canvasJSON && rightData.canvasJSON.objects && rightData.canvasJSON.objects.length > 0) {
+    await new Promise(r => canvasRight.loadFromJSON(rightData.canvasJSON, () => {
+      canvasRight.renderAll();
+      r();
+    }));
+  }
+
+  if (leftData.htmlContent) restoreHtmlElements(leftData.htmlContent, 'left');
+  if (rightData.htmlContent) restoreHtmlElements(rightData.htmlContent, 'right');
+}
+
+async function autoSave() {
+  await saveCurrentSpread();
+  showSaveIndicator();
+}
+
+function showSaveIndicator() {
+  const el = document.getElementById('save-indicator');
+  el.classList.add('visible');
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => el.classList.remove('visible'), 2000);
+}
+
+// ═══════════════════════════════════════════════
+// HTML ELEMENTS (Washi, Post-its, GIFs)
+// These are DOM elements layered over the canvas
+// ═══════════════════════════════════════════════
+const htmlElementsLeft = [];
+const htmlElementsRight = [];
+
+function getHtmlContainer(side) {
+  return document.getElementById(side === 'left' ? 'canvas-wrapper-left' : 'canvas-wrapper-right');
+}
+
+function collectHtmlElements(side) {
+  const arr = side === 'left' ? htmlElementsLeft : htmlElementsRight;
+  return JSON.stringify(arr.map(el => ({
+    type: el.dataset.type,
+    html: el.outerHTML,
+    style: el.getAttribute('style'),
+  })));
+}
+
+function clearHtmlElements(side) {
+  const arr = side === 'left' ? htmlElementsLeft : htmlElementsRight;
+  arr.forEach(el => el.remove());
+  arr.length = 0;
+}
+
+function restoreHtmlElements(json, side) {
+  try {
+    const items = JSON.parse(json);
+    items.forEach(item => {
+      const container = getHtmlContainer(side);
+      const temp = document.createElement('div');
+      temp.innerHTML = item.html;
+      const el = temp.firstChild;
+      if (el) {
+        container.appendChild(el);
+        makeDraggable(el, side);
+        (side === 'left' ? htmlElementsLeft : htmlElementsRight).push(el);
+      }
+    });
+  } catch(e) {}
+}
+
+function addHtmlElement(el, side) {
+  const arr = side === 'left' ? htmlElementsLeft : htmlElementsRight;
+  arr.push(el);
+  makeDraggable(el, side);
+  getHtmlContainer(side).appendChild(el);
+  autoSave();
+}
+
+function removeHtmlElement(el, side) {
+  const arr = side === 'left' ? htmlElementsLeft : htmlElementsRight;
+  const idx = arr.indexOf(el);
+  if (idx > -1) arr.splice(idx, 1);
+  el.remove();
+  autoSave();
+}
+
+// ═══════════════════════════════════════════════
+// DRAGGABLE HTML ELEMENTS
+// ═══════════════════════════════════════════════
+function makeDraggable(el, side) {
+  let startX, startY, origLeft, origTop;
+  let isDragging = false;
+
+  el.addEventListener('mousedown', (e) => {
+    if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+    if (e.button !== 0) return;
+    isDragging = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    const style = window.getComputedStyle(el);
+    origLeft = parseInt(style.left) || 0;
+    origTop = parseInt(style.top) || 0;
+    el.style.zIndex = 50;
+    e.preventDefault();
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    el.style.left = (origLeft + dx) + 'px';
+    el.style.top = (origTop + dy) + 'px';
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (isDragging) {
+      isDragging = false;
+      el.style.zIndex = 30;
+      autoSave();
+    }
+  });
+
+  // Right-click to delete
+  el.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (confirm('Remove this element?')) {
+      removeHtmlElement(el, side);
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════
+// TOOL FUNCTIONS
+// ═══════════════════════════════════════════════
+function setTool(tool) {
+  currentTool = tool;
+  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+  if (tool === 'text') {
+    document.getElementById('tool-text').classList.add('active');
+    canvasLeft.defaultCursor = 'text';
+    canvasRight.defaultCursor = 'text';
+  } else {
+    canvasLeft.defaultCursor = 'default';
+    canvasRight.defaultCursor = 'default';
+    document.getElementById('tool-select').classList.add('active');
+  }
+}
+
+function addTextAtPoint(canvas, x, y, side) {
+  const text = new fabric.IText('Click to edit...', {
+    left: x,
+    top: y,
+    fontFamily: currentFont,
+    fontSize: currentFontSize,
+    fill: currentColor,
+    padding: 6,
+    borderColor: 'rgba(233,30,99,0.4)',
+    cornerColor: 'rgba(233,30,99,0.4)',
+    cornerSize: 8,
+    transparentCorners: false,
+    editingBorderColor: 'rgba(233,30,99,0.6)',
+  });
+  canvas.add(text);
+  canvas.setActiveObject(text);
+  text.enterEditing();
+  text.selectAll();
+  canvas.renderAll();
+  activeCanvas = canvas;
+  activeSide = side;
+}
+
+function triggerImageUpload() {
+  document.getElementById('file-input').click();
+}
+
+function handleFileUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    fabric.Image.fromURL(e.target.result, (img) => {
+      const canvas = activeCanvas || canvasLeft;
+      const maxW = canvas.width * 0.5;
+      const maxH = canvas.height * 0.5;
+      const scale = Math.min(maxW / img.width, maxH / img.height, 1);
+      img.scale(scale);
+      img.set({
+        left: canvas.width / 2 - (img.width * scale) / 2,
+        top: canvas.height / 2 - (img.height * scale) / 2,
+        borderColor: 'rgba(233,30,99,0.4)',
+        cornerColor: 'rgba(233,30,99,0.4)',
+        cornerSize: 8,
+        transparentCorners: false,
+      });
+      canvas.add(img);
+      canvas.setActiveObject(img);
+      canvas.renderAll();
+      showToast('📷 Image added!');
+    });
+  };
+  reader.readAsDataURL(file);
+  event.target.value = '';
+}
+
+// ═══════════════════════════════════════════════
+// STICKERS
+// ═══════════════════════════════════════════════
+let currentStickerCat = 'cute';
+
+function renderStickerGrid(cat) {
+  const grid = document.getElementById('sticker-grid');
+  grid.innerHTML = '';
+  const stickers = STICKERS[cat] || STICKERS.cute;
+  stickers.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'sticker-item';
+    el.textContent = s;
+    el.onclick = () => addStickerToCanvas(s);
+    grid.appendChild(el);
+  });
+}
+
+function showStickerCat(cat, btn) {
+  currentStickerCat = cat;
+  document.querySelectorAll('.sticker-cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderStickerGrid(cat);
+}
+
+function addStickerToCanvas(emoji) {
+  const canvas = activeCanvas || canvasLeft;
+  const text = new fabric.Text(emoji, {
+    left: canvas.width / 2 - 30,
+    top: canvas.height / 2 - 30,
+    fontSize: 48,
+    selectable: true,
+    borderColor: 'rgba(233,30,99,0.4)',
+    cornerColor: 'rgba(233,30,99,0.4)',
+    cornerSize: 8,
+    transparentCorners: false,
+  });
+  canvas.add(text);
+  canvas.setActiveObject(text);
+  canvas.renderAll();
+  showToast(emoji + ' Sticker added!');
+}
+
+// ═══════════════════════════════════════════════
+// GIFs
+// ═══════════════════════════════════════════════
+async function searchGifs() {
+  const query = document.getElementById('gif-search-input').value.trim();
+  if (!query) return;
+  const grid = document.getElementById('gif-grid');
+  grid.innerHTML = '<div style="grid-column:span 2;text-align:center;color:#bbb;font-family:Caveat,cursive;padding:20px">Loading... 🔍</div>';
+
+  try {
+    const res = await fetch(`https://api.giphy.com/v1/gifs/search?api_key=${GIPHY_KEY}&q=${encodeURIComponent(query)}&limit=12&rating=g`);
+    const data = await res.json();
+    grid.innerHTML = '';
+    if (!data.data.length) {
+      grid.innerHTML = '<div style="grid-column:span 2;text-align:center;color:#bbb;font-family:Caveat,cursive;padding:20px">No GIFs found 😢</div>';
+      return;
+    }
+    data.data.forEach(gif => {
+      const item = document.createElement('div');
+      item.className = 'gif-item';
+      item.innerHTML = `<img src="${gif.images.fixed_height_small.url}" alt="${gif.title}" loading="lazy">`;
+      item.onclick = () => addGifToPage(gif.images.downsized.url);
+      grid.appendChild(item);
+    });
+  } catch(e) {
+    grid.innerHTML = '<div style="grid-column:span 2;text-align:center;color:#e53935;font-family:Caveat,cursive;padding:20px">Error loading GIFs 😢</div>';
+  }
+}
+
+function addGifToPage(url) {
+  const side = activeSide || 'left';
+  const container = getHtmlContainer(side);
+  const wrapRect = container.getBoundingClientRect();
+
+  const gif = document.createElement('img');
+  gif.src = url;
+  gif.dataset.type = 'gif';
+  gif.style.cssText = `
+    position:absolute;
+    left: ${wrapRect.width/2 - 80}px;
+    top: ${wrapRect.height/2 - 60}px;
+    width:160px;
+    height:auto;
+    border-radius:8px;
+    cursor:move;
+    box-shadow:3px 4px 12px rgba(0,0,0,0.15);
+    z-index:30;
+  `;
+  addHtmlElement(gif, side);
+
+  // Make resizable
+  makeResizable(gif, side);
+  showToast('🎬 GIF added!');
+  closePanel('gif-panel');
+}
+
+function makeResizable(el, side) {
+  const handle = document.createElement('div');
+  handle.style.cssText = `
+    position:absolute;
+    bottom:-6px;right:-6px;
+    width:14px;height:14px;
+    background:rgba(233,30,99,0.6);
+    border-radius:50%;
+    cursor:se-resize;
+    z-index:100;
+  `;
+  el.style.position = 'absolute';
+  el.appendChild(handle);
+
+  let startX, startY, startW, startH;
+  handle.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    startX = e.clientX;
+    startY = e.clientY;
+    startW = el.offsetWidth;
+    startH = el.offsetHeight;
+
+    const onMove = (e) => {
+      el.style.width = Math.max(40, startW + (e.clientX - startX)) + 'px';
+      if (el.tagName !== 'IMG') {
+        el.style.height = Math.max(40, startH + (e.clientY - startY)) + 'px';
+      }
+    };
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      autoSave();
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// WASHI TAPE
+// ═══════════════════════════════════════════════
+function renderWashiOptions() {
+  const container = document.getElementById('washi-options');
+  WASHI_TAPES.forEach((tape, i) => {
+    const el = document.createElement('div');
+    el.className = 'washi-option';
+    el.title = tape.label;
+    el.style.background = tape.pattern;
+    el.onclick = () => addWashiToPage(tape);
+    container.appendChild(el);
+  });
+}
+
+function addWashiToPage(tape) {
+  const side = activeSide || 'left';
+  const container = getHtmlContainer(side);
+  const wrapRect = container.getBoundingClientRect();
+
+  const el = document.createElement('div');
+  el.dataset.type = 'washi';
+  el.className = 'washi-rendered';
+  el.style.cssText = `
+    position:absolute;
+    left:20px;
+    top:${Math.random() * (wrapRect.height * 0.6) + 40}px;
+    width:${wrapRect.width - 40}px;
+    height:24px;
+    background:${tape.pattern};
+    opacity:0.75;
+    border-radius:2px;
+    transform:rotate(${(Math.random()-0.5) * 4}deg);
+    cursor:move;
+    z-index:25;
+    box-shadow:0 2px 6px rgba(0,0,0,0.08);
+  `;
+  addHtmlElement(el, side);
+  showToast('🎀 Washi tape placed!');
+  closePanel('washi-panel');
+}
+
+// ═══════════════════════════════════════════════
+// POST-IT NOTES
+// ═══════════════════════════════════════════════
+function renderPostitColors() {
+  const container = document.getElementById('postit-colors');
+  POSTIT_COLORS.forEach((c) => {
+    const btn = document.createElement('div');
+    btn.className = 'postit-color-btn';
+    btn.style.background = c.bg;
+    btn.style.boxShadow = `2px 3px 8px ${c.shadow}40`;
+    btn.textContent = c.emoji;
+    btn.title = 'Add post-it';
+    btn.onclick = () => addPostitToPage(c);
+    container.appendChild(btn);
+  });
+}
+
+function addPostitToPage(colorDef) {
+  const side = activeSide || 'left';
+  const container = getHtmlContainer(side);
+  const wrapRect = container.getBoundingClientRect();
+
+  const el = document.createElement('div');
+  el.className = 'postit-rendered';
+  el.dataset.type = 'postit';
+  el.contentEditable = 'true';
+  el.style.cssText = `
+    position:absolute;
+    left:${Math.random() * (wrapRect.width - 150) + 20}px;
+    top:${Math.random() * (wrapRect.height - 120) + 40}px;
+    width:140px;
+    min-height:100px;
+    background:${colorDef.bg};
+    transform:rotate(${(Math.random()-0.5)*6}deg);
+    box-shadow:3px 6px 18px rgba(0,0,0,0.15);
+    z-index:30;
+    padding:12px;
+    border-radius:2px;
+    font-family:Kalam,cursive;
+    font-size:1rem;
+    color:rgba(0,0,0,0.7);
+    outline:none;
+    cursor:move;
+  `;
+  el.textContent = '📌 write here...';
+  addHtmlElement(el, side);
+  makeResizable(el, side);
+  showToast('📝 Post-it added!');
+  closePanel('postit-panel');
+}
+
+// ═══════════════════════════════════════════════
+// LAYER CONTROLS
+// ═══════════════════════════════════════════════
+function bringForward() {
+  const canvas = activeCanvas || canvasLeft;
+  const obj = canvas.getActiveObject();
+  if (obj) { canvas.bringForward(obj); canvas.renderAll(); autoSave(); }
+}
+
+function sendBackward() {
+  const canvas = activeCanvas || canvasLeft;
+  const obj = canvas.getActiveObject();
+  if (obj) { canvas.sendBackwards(obj); canvas.renderAll(); autoSave(); }
+}
+
+function bringToFront() {
+  const canvas = activeCanvas || canvasLeft;
+  const obj = canvas.getActiveObject();
+  if (obj) { canvas.bringToFront(obj); canvas.renderAll(); autoSave(); }
+}
+
+function sendToBack() {
+  const canvas = activeCanvas || canvasLeft;
+  const obj = canvas.getActiveObject();
+  if (obj) { canvas.sendToBack(obj); canvas.renderAll(); autoSave(); }
+}
+
+function deleteSelected() {
+  const canvas = activeCanvas || canvasLeft;
+  const obj = canvas.getActiveObject();
+  if (obj) { canvas.remove(obj); canvas.renderAll(); autoSave(); }
+}
+
+function duplicateSelected() {
+  const canvas = activeCanvas || canvasLeft;
+  const obj = canvas.getActiveObject();
+  if (!obj) return;
+  obj.clone((cloned) => {
+    cloned.set({ left: obj.left + 20, top: obj.top + 20 });
+    canvas.add(cloned);
+    canvas.setActiveObject(cloned);
+    canvas.renderAll();
+    autoSave();
+  });
+}
+
+function updateLayerPanel() {
+  const canvas = activeCanvas || canvasLeft;
+  const obj = canvas.getActiveObject();
+  const list = document.getElementById('layer-list');
+  if (!obj) { list.innerHTML = ''; return; }
+  list.innerHTML = `
+    <div class="layer-item active">
+      <span>📄</span>
+      <span style="font-size:0.85rem;color:#666">
+        ${obj.type === 'i-text' ? '"' + (obj.text || '').substring(0,20) + '"' : obj.type}
+      </span>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════
+// TEXT STYLE PANEL
+// ═══════════════════════════════════════════════
+function renderTextPanel() {
+  const fontGrid = document.getElementById('font-grid');
+  fontGrid.innerHTML = '';
+  FONTS.forEach(f => {
+    const el = document.createElement('div');
+    el.className = 'font-option' + (f.name === currentFont ? ' active' : '');
+    el.style.fontFamily = f.name;
+    el.textContent = f.label;
+    el.onclick = () => applyFont(f.name, el);
+    fontGrid.appendChild(el);
+  });
+
+  const colorGrid = document.getElementById('color-grid');
+  colorGrid.innerHTML = '';
+  TEXT_COLORS.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'color-dot' + (c === currentColor ? ' active' : '');
+    el.style.background = c;
+    if (c === '#ffffff') el.style.border = '2.5px solid #ddd';
+    el.onclick = () => applyColor(c, el);
+    colorGrid.appendChild(el);
+  });
+}
+
+function applyFont(fontName, el) {
+  currentFont = fontName;
+  document.querySelectorAll('.font-option').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const canvas = activeCanvas || canvasLeft;
+  const obj = canvas.getActiveObject();
+  if (obj && (obj.type === 'i-text' || obj.type === 'text')) {
+    obj.set('fontFamily', fontName);
+    canvas.renderAll();
+    autoSave();
+  }
+}
+
+function applyColor(color, el) {
+  currentColor = color;
+  document.querySelectorAll('.color-dot').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const canvas = activeCanvas || canvasLeft;
+  const obj = canvas.getActiveObject();
+  if (obj && (obj.type === 'i-text' || obj.type === 'text')) {
+    obj.set('fill', color);
+    canvas.renderAll();
+    autoSave();
+  }
+}
+
+function updateFontSize(val) {
+  currentFontSize = parseInt(val);
+  document.getElementById('font-size-label').textContent = val;
+  const canvas = activeCanvas || canvasLeft;
+  const obj = canvas.getActiveObject();
+  if (obj && (obj.type === 'i-text' || obj.type === 'text')) {
+    obj.set('fontSize', currentFontSize);
+    canvas.renderAll();
+    autoSave();
+  }
+}
+
+function updateRotation(val) {
+  document.getElementById('rotation-label').textContent = val + '°';
+  const canvas = activeCanvas || canvasLeft;
+  const obj = canvas.getActiveObject();
+  if (obj) {
+    obj.set('angle', parseInt(val));
+    canvas.renderAll();
+    autoSave();
+  }
+}
+
+// ═══════════════════════════════════════════════
+// CONTEXT MENU
+// ═══════════════════════════════════════════════
+function showContextMenu(x, y) {
+  const menu = document.getElementById('context-menu');
+  menu.style.left = x + 'px';
+  menu.style.top = y + 'px';
+  menu.classList.add('visible');
+}
+
+function hideContextMenu() {
+  document.getElementById('context-menu').classList.remove('visible');
+}
+
+function ctxBringForward() { bringForward(); hideContextMenu(); }
+function ctxSendBackward() { sendBackward(); hideContextMenu(); }
+function ctxDuplicate() { duplicateSelected(); hideContextMenu(); }
+function ctxDelete() { deleteSelected(); hideContextMenu(); }
+function ctxLock() {
+  const canvas = activeCanvas || canvasLeft;
+  const obj = canvas.getActiveObject();
+  if (obj) {
+    const locked = !obj.lockMovementX;
+    obj.set({
+      lockMovementX: locked, lockMovementY: locked,
+      lockScalingX: locked, lockScalingY: locked,
+      lockRotation: locked,
+    });
+    canvas.renderAll();
+    showToast(locked ? '🔒 Locked' : '🔓 Unlocked');
+  }
+  hideContextMenu();
+}
+
+// ═══════════════════════════════════════════════
+// PANEL MANAGEMENT
+// ═══════════════════════════════════════════════
+function togglePanel(id) {
+  const panel = document.getElementById(id);
+  const isVisible = panel.classList.contains('visible');
+
+  // Close all panels
+  document.querySelectorAll('.floating-panel').forEach(p => p.classList.remove('visible'));
+
+  if (!isVisible) {
+    // Position near notebook
+    const toolbar = document.getElementById('toolbar');
+    const rect = toolbar.getBoundingClientRect();
+    panel.style.bottom = (window.innerHeight - rect.top + 10) + 'px';
+    panel.style.left = '50%';
+    panel.style.transform = 'translateX(-50%)';
+    panel.classList.add('visible');
+
+    if (id === 'text-panel') renderTextPanel();
+    if (id === 'sticker-panel') renderStickerGrid(currentStickerCat);
+  }
+}
+
+function closePanel(id) {
+  document.getElementById(id).classList.remove('visible');
+}
+
+// ═══════════════════════════════════════════════
+// DRAG + DROP IMAGES ONTO PAGES
+// ═══════════════════════════════════════════════
+function setupDragDrop(wrapperEl, side) {
+  const overlay = document.getElementById(`drop-overlay-${side}`);
+
+  wrapperEl.addEventListener('dragenter', (e) => {
+    e.preventDefault();
+    if (e.dataTransfer.types.includes('Files')) {
+      overlay.classList.add('visible');
+    }
+  });
+
+  wrapperEl.addEventListener('dragleave', (e) => {
+    if (!wrapperEl.contains(e.relatedTarget)) {
+      overlay.classList.remove('visible');
+    }
+  });
+
+  wrapperEl.addEventListener('dragover', (e) => {
+    e.preventDefault();
+  });
+
+  wrapperEl.addEventListener('drop', (e) => {
+    e.preventDefault();
+    overlay.classList.remove('visible');
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      const file = files[0];
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const canvas = side === 'left' ? canvasLeft : canvasRight;
+          fabric.Image.fromURL(ev.target.result, (img) => {
+            const maxW = canvas.width * 0.5;
+            const scale = Math.min(maxW / img.width, 1);
+            img.scale(scale);
+            const pointer = canvas.getPointer(e);
+            img.set({ left: pointer.x - (img.width * scale) / 2, top: pointer.y - (img.height * scale) / 2 });
+            canvas.add(img);
+            canvas.setActiveObject(img);
+            canvas.renderAll();
+            showToast('📷 Image added!');
+          });
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════
+// SOUND EFFECTS (subtle)
+// ═══════════════════════════════════════════════
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playPageSound() {
+  try {
+    const ctx = getAudioCtx();
+    const buf = ctx.createBuffer(1, ctx.sampleRate * 0.15, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.05));
+    }
+    const source = ctx.createBufferSource();
+    source.buffer = buf;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 3000;
+    filter.Q.value = 0.5;
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    source.start();
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ═══════════════════════════════════════════════
+// KEYBOARD SHORTCUTS
+// ═══════════════════════════════════════════════
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.contentEditable === 'true') return;
+
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); goNext(); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goPrev(); }
+  if (e.key === 'Delete' || e.key === 'Backspace') deleteSelected();
+  if (e.key === 't' || e.key === 'T') setTool('text');
+  if (e.key === 's' || e.key === 'S') setTool('select');
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.floating-panel').forEach(p => p.classList.remove('visible'));
+    hideContextMenu();
+    setTool('select');
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'd') {
+    e.preventDefault();
+    duplicateSelected();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+    e.preventDefault();
+    autoSave();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+    e.preventDefault();
+    const canvas = activeCanvas || canvasLeft;
+    // Simple undo via fabric history would need a plugin, skip for now
+  }
+});
+
+// Close context menu on click elsewhere
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#context-menu')) hideContextMenu();
+  if (!e.target.closest('.floating-panel') && !e.target.closest('.tool-btn')) {
+    // Don't close panels when clicking canvas
+  }
+});
+
+// ═══════════════════════════════════════════════
+// INTRO ANIMATION
+// ═══════════════════════════════════════════════
+document.getElementById('diary-closed-btn').addEventListener('click', async () => {
+  // Lock animation
+  const diary = document.querySelector('.diary-closed');
+  diary.style.transform = 'translateY(-20px) scale(1.05) rotate(2deg)';
+  diary.style.transition = 'transform 0.3s ease';
+
+  setTimeout(() => {
+    diary.style.transform = 'translateY(0) scale(0.95) rotate(-1deg)';
+  }, 150);
+
+  setTimeout(async () => {
+    // Hide intro
+    document.getElementById('intro-screen').classList.add('hidden');
+
+    // Show app
+    const app = document.getElementById('app');
+    app.classList.add('visible');
+
+    // Animate notebook opening
+    const notebook = document.getElementById('notebook');
+    notebook.classList.add('opening');
+
+    // Init everything — wait two frames so layout is computed before reading dimensions
+    await initDB();
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    initCanvases();
+    renderTabs();
+    renderWashiOptions();
+    renderPostitColors();
+
+    setupDragDrop(document.getElementById('canvas-wrapper-left'), 'left');
+    setupDragDrop(document.getElementById('canvas-wrapper-right'), 'right');
+
+    await loadSpread(0);
+    updateNavUI();
+    setTool('select');
+
+    showToast('✨ Welcome to your diary!');
+  }, 400);
+});
+
+// Navigation
+document.getElementById('nav-prev').addEventListener('click', goPrev);
+document.getElementById('nav-next').addEventListener('click', goNext);
+
+// ═══════════════════════════════════════════════
+// RESIZE HANDLER
+// ═══════════════════════════════════════════════
+let resizeTimeout;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimeout);
+  resizeTimeout = setTimeout(async () => {
+    await saveCurrentSpread();
+    initCanvases();
+    await loadSpread(currentSpread);
+  }, 300);
+});
+
+// ═══════════════════════════════════════════════
+// AUTOSAVE INTERVAL
+// ═══════════════════════════════════════════════
+setInterval(async () => {
+  if (canvasLeft && canvasRight) {
+    await autoSave();
+  }
+}, 10000);
+
+</script>
+</body>
+</html>
