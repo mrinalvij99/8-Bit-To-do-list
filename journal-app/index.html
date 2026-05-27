@@ -1881,25 +1881,27 @@ function animateFlip(direction) {
       const t = elapsed / DURATION;
       const ease = easeFlip(t);
 
-      // Page flips upward (toward viewer) from spine hinge:
-      // next (right page): 0° → 180° rotateX (flips upward to left)
-      // prev (left page): 0° → 180° rotateX (flips upward to right)
-      const flipAngle = ease * 180;
+      // Natural page flip from spine hinge:
+      // next (right page flips left): 0° → -180° rotateY
+      // prev (left page flips right): 0° → 180° rotateY
+      const flipAngle = direction === 'next'
+        ? ease * -180
+        : ease * 180;
 
-      // Smooth curve effect as page arcs through space
-      const curlPhase = Math.sin(flipAngle * Math.PI / 180);
+      // Smooth curve: page lifts at peak (90°)
+      const curlPhase = Math.sin(Math.abs(flipAngle) * Math.PI / 180);
 
-      // Add slight bend to make page appear flexible
-      const bendAmount = curlPhase * 8;
+      // Arc effect: page lifts slightly as it rotates
+      const arcLift = curlPhase * 6;
 
-      // Subtle skew for perspective depth
-      const perspectiveSkew = curlPhase * 3;
+      // Subtle perspective
+      const perspective = curlPhase * 3;
 
-      // Apply smooth 3D transform with upward flip
+      // Simple natural rotation
       flipEl.style.transform = `
-        rotateX(${flipAngle}deg)
-        rotateY(${bendAmount}deg)
-        skewY(${perspectiveSkew}deg)
+        rotateY(${flipAngle}deg)
+        rotateX(${arcLift}deg)
+        skewY(${perspective}deg)
       `;
 
       // Dynamic sheen band that sweeps across the page surface
