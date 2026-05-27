@@ -1810,6 +1810,7 @@ function animateFlip(direction) {
     const container = document.getElementById('flip-container');
     const pw = pagesArea.offsetWidth / 2;
     const ph = pagesArea.offsetHeight;
+    const spreadCenter = pw; // Center of spread where spine is
 
     // Shadow cast on the page being revealed beneath the flip
     const shadowEl = document.createElement('div');
@@ -1819,17 +1820,17 @@ function animateFlip(direction) {
     `;
     container.appendChild(shadowEl);
 
-    // The physical page that flips
-    //   next → LEFT page flips RIGHT (hinge at right edge of left page)
-    //   prev → RIGHT page flips LEFT (hinge at left edge of right page)
+    // The physical page that flips (hinges at spine/binding center)
+    //   next → RIGHT page flips LEFT over spine (hinge at spine, page on right)
+    //   prev → LEFT page flips RIGHT over spine (hinge at spine, page on left)
     const flipEl = document.createElement('div');
     flipEl.style.cssText = `
       position:absolute; top:0;
       height:${ph}px; width:${pw}px;
       transform-style:preserve-3d; pointer-events:none; z-index:60;
       ${direction === 'next'
-        ? `left:0;        transform-origin:right center;`
-        : `left:${pw}px; transform-origin:left center;`}
+        ? `left:${pw}px; transform-origin:left center;`
+        : `left:0;        transform-origin:right center;`}
       will-change:transform;
     `;
 
@@ -1880,26 +1881,24 @@ function animateFlip(direction) {
       const t = elapsed / DURATION;
       const ease = easeFlip(t);
 
-      // next: 0° → -180° (page folds & falls LEFT)
-      // prev: -180° → 0° (page folds & falls RIGHT)
-      const angle = direction === 'next'
-        ? ease * -180
-        : -180 + ease * 180;
+      // Page flips upward (toward viewer) from spine hinge:
+      // next (right page): 0° → 180° rotateX (flips upward to left)
+      // prev (left page): 0° → 180° rotateX (flips upward to right)
+      const flipAngle = ease * 180;
 
-      // curlPhase peaks at 1 when page is edge-on (90°)
-      const curlPhase = Math.sin((Math.abs(angle) / 180) * Math.PI);
+      // Smooth curve effect as page arcs through space
+      const curlPhase = Math.sin(flipAngle * Math.PI / 180);
 
-      // Smooth 3D curve effect: rotateX gives the page a bow as it arcs through air
-      // This creates the illusion of the page curving (not staying flat)
-      const bendAmount = curlPhase * 12;
+      // Add slight bend to make page appear flexible
+      const bendAmount = curlPhase * 8;
 
-      // Subtle skew to enhance perspective
-      const perspectiveSkew = curlPhase * 5;
+      // Subtle skew for perspective depth
+      const perspectiveSkew = curlPhase * 3;
 
-      // Apply smooth 3D transform without visible segments
+      // Apply smooth 3D transform with upward flip
       flipEl.style.transform = `
-        rotateY(${angle}deg)
-        rotateX(${bendAmount}deg)
+        rotateX(${flipAngle}deg)
+        rotateY(${bendAmount}deg)
         skewY(${perspectiveSkew}deg)
       `;
 
