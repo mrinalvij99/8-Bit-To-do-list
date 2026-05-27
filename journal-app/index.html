@@ -1820,16 +1820,16 @@ function animateFlip(direction) {
     container.appendChild(shadowEl);
 
     // The physical page that flips
-    //   next → originates RIGHT half, folds LEFT (hinge at right)
-    //   prev → originates LEFT half,  folds RIGHT (hinge at left)
+    //   next → LEFT page flips RIGHT (hinge at right edge of left page)
+    //   prev → RIGHT page flips LEFT (hinge at left edge of right page)
     const flipEl = document.createElement('div');
     flipEl.style.cssText = `
       position:absolute; top:0;
       height:${ph}px; width:${pw}px;
       transform-style:preserve-3d; pointer-events:none; z-index:60;
       ${direction === 'next'
-        ? `left:${pw}px; transform-origin:right center;`
-        : `left:0;        transform-origin:left center;`}
+        ? `left:0;        transform-origin:right center;`
+        : `left:${pw}px; transform-origin:left center;`}
       will-change:transform;
     `;
 
