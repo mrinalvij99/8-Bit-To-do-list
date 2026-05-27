@@ -1803,7 +1803,7 @@ function updateNavUI() {
 // ═══════════════════════════════════════════════
 // FLIP ANIMATION
 // ═══════════════════════════════════════════════
-function animateFlip(direction, dragProgress = null) {
+function animateFlip(direction) {
   return new Promise((resolve) => {
     isFlipping = true;
     const pagesArea = document.getElementById('pages-area');
@@ -1811,89 +1811,53 @@ function animateFlip(direction, dragProgress = null) {
     const pw = pagesArea.offsetWidth / 2;
     const ph = pagesArea.offsetHeight;
 
-    // 3D perspective container for realistic depth
-    const perspectiveEl = document.createElement('div');
-    perspectiveEl.style.cssText = `
-      position:absolute; top:0; left:0;
-      width:100%; height:100%;
-      perspective:1200px;
-      perspective-origin:50% 50%;
-      z-index:60;
-      pointer-events:none;
+    // Shadow cast on the page being revealed beneath the flip
+    const shadowEl = document.createElement('div');
+    shadowEl.style.cssText = `
+      position:absolute; top:0; height:100%; z-index:58; pointer-events:none;
+      ${direction === 'next' ? 'left:0; width:50%;' : 'right:0; width:50%;'}
     `;
-    container.appendChild(perspectiveEl);
+    container.appendChild(shadowEl);
 
-    // Container for all segments
+    // The physical page that flips
+    //   next → originates RIGHT half, folds LEFT (hinge at right)
+    //   prev → originates LEFT half,  folds RIGHT (hinge at left)
     const flipEl = document.createElement('div');
     flipEl.style.cssText = `
       position:absolute; top:0;
       height:${ph}px; width:${pw}px;
-      pointer-events:none;
-      ${direction === 'next' ? `left:${pw}px;` : `left:0;`}
-      transform-style:preserve-3d;
+      transform-style:preserve-3d; pointer-events:none; z-index:60;
+      ${direction === 'next'
+        ? `left:${pw}px; transform-origin:right center;`
+        : `left:0;        transform-origin:left center;`}
       will-change:transform;
     `;
-    perspectiveEl.appendChild(flipEl);
 
-    // Mesh: 12 vertical segments for fine-grained curvature
-    const SEGMENTS = 12;
-    const segmentWidth = pw / SEGMENTS;
-    const segments = [];
-
-    for (let i = 0; i < SEGMENTS; i++) {
-      const seg = document.createElement('div');
-      seg.style.cssText = `
-        position:absolute; top:0; height:100%;
-        width:${segmentWidth}px; left:${i * segmentWidth}px;
-        transform-style:preserve-3d;
-      `;
-
-      // Front face with paper texture
-      const front = document.createElement('div');
-      front.style.cssText = `
-        position:absolute; inset:0; backface-visibility:hidden;
-        background:
-          repeating-linear-gradient(180deg,
-            transparent 0px, transparent 27px,
-            rgba(220,208,190,0.5) 27px, rgba(220,208,190,0.5) 28px),
-          linear-gradient(180deg, #fefdf8, #faf4e8);
-        box-shadow: inset -1px 0 1px rgba(0,0,0,0.1);
-      `;
-
-      // Back face (reverse side of paper)
-      const back = document.createElement('div');
-      back.style.cssText = `
-        position:absolute; inset:0; backface-visibility:hidden; transform:rotateY(180deg);
-        background:
-          repeating-linear-gradient(180deg,
-            transparent 0px, transparent 27px,
-            rgba(210,195,170,0.4) 27px, rgba(210,195,170,0.4) 28px),
-          linear-gradient(180deg, #fdf8ee, #f5edd8);
-      `;
-
-      // Page thickness edge (visible as page curls)
-      const edge = document.createElement('div');
-      edge.style.cssText = `
-        position:absolute; top:0; bottom:0; width:2px;
-        background:linear-gradient(to bottom, #f5ead0, #e8dcc8, #d8cdb8);
-        right:0;
-        transform-style:preserve-3d;
-      `;
-
-      seg.appendChild(front);
-      seg.appendChild(back);
-      seg.appendChild(edge);
-      flipEl.appendChild(seg);
-      segments.push({ el: seg, front, back, edge, index: i });
-    }
-
-    // Shadow layers that follow the page curve
-    const shadowEl = document.createElement('div');
-    shadowEl.style.cssText = `
-      position:absolute; top:0; height:100%; z-index:59; pointer-events:none;
-      ${direction === 'next' ? 'left:0; width:50%;' : 'right:0; width:50%;'}
+    // Front face with paper texture
+    const front = document.createElement('div');
+    front.style.cssText = `
+      position:absolute; inset:0; backface-visibility:hidden;
+      background:
+        repeating-linear-gradient(180deg,
+          transparent 0px, transparent 27px,
+          rgba(220,208,190,0.5) 27px, rgba(220,208,190,0.5) 28px),
+        linear-gradient(180deg, #fefdf8, #faf4e8);
     `;
-    container.appendChild(shadowEl);
+
+    // Back face (reverse side of paper)
+    const back = document.createElement('div');
+    back.style.cssText = `
+      position:absolute; inset:0; backface-visibility:hidden; transform:rotateY(180deg);
+      background:
+        repeating-linear-gradient(180deg,
+          transparent 0px, transparent 27px,
+          rgba(210,195,170,0.4) 27px, rgba(210,195,170,0.4) 28px),
+        linear-gradient(180deg, #fdf8ee, #f5edd8);
+    `;
+
+    flipEl.appendChild(front);
+    flipEl.appendChild(back);
+    container.appendChild(flipEl);
 
     const DURATION = 1300;
     const start = performance.now();
@@ -1911,72 +1875,60 @@ function animateFlip(direction, dragProgress = null) {
       }
     }
 
-    function deformSegment(seg, progress, normalizedPos, direction) {
-      // normalizedPos: 0 (hinge) → 1 (trailing edge)
-      // progress: 0 (flat) → 1 (fully flipped)
-
-      // Total rotation angle
-      const maxRotation = direction === 'next' ? -180 : 180;
-
-      // Hinge-based rotation: edge rotates fully, rest follows with easing
-      const hingeInfluence = Math.pow(1 - normalizedPos, 2);
-      const segmentRotation = progress * maxRotation * hingeInfluence;
-
-      // Curve phase (peaks at 90°): drives curvature and edge visibility
-      const curlPhase = Math.sin(Math.abs(segmentRotation) * Math.PI / 180);
-
-      // Paper bend: creates natural arc as page moves through space
-      const bendCurve = Math.sin(progress * Math.PI) * (1 - normalizedPos);
-      const bendRotation = bendCurve * 45;
-
-      // Lift from surface as page curves (creates 3D arc effect)
-      const liftHeight = Math.sin(progress * Math.PI) * ph * 0.3 * (1 - normalizedPos * 0.5);
-
-      // Horizontal translation along curve (leading edge moves more)
-      const sweepDistance = progress * pw * normalizedPos * 0.15;
-      const horizontalShift = direction === 'next' ? -sweepDistance : sweepDistance;
-
-      // Apply combined transforms: rotation + bend + lift
-      seg.el.style.transform = `
-        rotateY(${segmentRotation}deg)
-        rotateZ(${bendRotation}deg)
-        translateY(${liftHeight}px)
-        translateX(${horizontalShift}px)
-      `;
-
-      // Page thickness edge opacity and position
-      const thicknessVisible = curlPhase * (1 - normalizedPos * 0.3);
-      seg.edge.style.opacity = thicknessVisible;
-
-      // Shadow deepens at the fold where page curves most
-      const foldIntensity = Math.max(0, Math.sin(progress * Math.PI) * (1 - normalizedPos));
-      return foldIntensity;
-    }
-
     function animate(now) {
       const elapsed = Math.min(now - start, DURATION);
       const t = elapsed / DURATION;
       const ease = easeFlip(t);
 
-      // Apply mesh deformation to each segment
-      let maxIntensity = 0;
-      for (let i = 0; i < segments.length; i++) {
-        const seg = segments[i];
-        const normalizedPos = i / (SEGMENTS - 1);
-        const intensity = deformSegment(seg, ease, normalizedPos, direction);
-        maxIntensity = Math.max(maxIntensity, intensity);
-      }
+      // next: 0° → -180° (page folds & falls LEFT)
+      // prev: -180° → 0° (page folds & falls RIGHT)
+      const angle = direction === 'next'
+        ? ease * -180
+        : -180 + ease * 180;
 
-      // Shadow cast on the page beneath, following the curl
-      const shadowStrength = maxIntensity * 0.35;
+      // curlPhase peaks at 1 when page is edge-on (90°)
+      const curlPhase = Math.sin((Math.abs(angle) / 180) * Math.PI);
+
+      // Smooth 3D curve effect: rotateX gives the page a bow as it arcs through air
+      // This creates the illusion of the page curving (not staying flat)
+      const bendAmount = curlPhase * 12;
+
+      // Subtle skew to enhance perspective
+      const perspectiveSkew = curlPhase * 5;
+
+      // Apply smooth 3D transform without visible segments
+      flipEl.style.transform = `
+        rotateY(${angle}deg)
+        rotateX(${bendAmount}deg)
+        skewY(${perspectiveSkew}deg)
+      `;
+
+      // Dynamic sheen band that sweeps across the page surface
+      const sheenPos = direction === 'next'
+        ? Math.max(0, 100 - ease * 160)
+        : Math.min(100, ease * 160 - 60);
+      const rimDark = curlPhase * 0.45;
+      front.style.background = `
+        repeating-linear-gradient(180deg,
+          transparent 0px, transparent 27px,
+          rgba(220,208,190,0.5) 27px, rgba(220,208,190,0.5) 28px),
+        linear-gradient(90deg,
+          rgba(130,110,80,${rimDark}) 0%,
+          rgba(255,252,244,1) ${Math.max(0, sheenPos - 18)}%,
+          rgba(255,252,244,1) ${Math.min(100, sheenPos + 18)}%,
+          rgba(190,170,130,${rimDark * 0.6}) 100%)
+      `;
+
+      // Shadow deepens as flip page arcs overhead
+      const sd = curlPhase * 0.30;
       shadowEl.style.background = direction === 'next'
-        ? `linear-gradient(270deg, rgba(0,0,0,${shadowStrength}) 0%, rgba(0,0,0,${shadowStrength*0.15}) 75%, transparent 100%)`
-        : `linear-gradient(90deg, rgba(0,0,0,${shadowStrength}) 0%, rgba(0,0,0,${shadowStrength*0.15}) 75%, transparent 100%)`;
+        ? `linear-gradient(270deg, rgba(0,0,0,${sd}) 0%, rgba(0,0,0,${sd*0.1}) 80%, transparent 100%)`
+        : `linear-gradient(90deg,  rgba(0,0,0,${sd}) 0%, rgba(0,0,0,${sd*0.1}) 80%, transparent 100%)`;
 
       if (elapsed < DURATION) {
         requestAnimationFrame(animate);
       } else {
-        container.removeChild(perspectiveEl);
+        container.removeChild(flipEl);
         container.removeChild(shadowEl);
         isFlipping = false;
         resolve();
