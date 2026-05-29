@@ -182,6 +182,11 @@ body {
   50%     { opacity: .2; transform: translate(-50%,-50%) scale(.8); }
 }
 
+/* ── Shooting Star ───────────────────────────────────────────── */
+/* Styles are minimal — animation is driven by Web Animations API in JS */
+.shooting-star-wrap   { position: absolute; pointer-events: none; }
+.shooting-star-streak { position: absolute; image-rendering: pixelated; }
+
 /* ── Console Screen ─────────────────────────────────────────── */
 .console-screen {
   position: relative;

@@ -566,6 +566,95 @@ function buildStarfield() {
 
 buildStarfield();
 
+// ── Shooting Star ─────────────────────────────────────────────
+function launchShootingStar() {
+
+  // Random downward-diagonal angle: 15°–40°
+  const angleDeg = 15 + Math.random() * 25;
+  const angleRad = angleDeg * Math.PI / 180;
+
+  // Start: upper portion of screen, left side biased
+  const startX = 5  + Math.random() * 60;  // % from left
+  const startY = 3  + Math.random() * 48;  // % from top
+
+  // Trail length 100–160px; total travel so head fully clears trail
+  const trailLen = 100 + Math.floor(Math.random() * 4) * 20; // 100,120,140,160
+  const travelPx = trailLen + 260;
+  const dur      = 800 + Math.random() * 300; // 800–1100 ms — slow enough to notice
+
+  // ── Build DOM ──
+  // position:fixed on body → renders above console (z:10), below scanlines (z:9999)
+  const wrap = document.createElement('div');
+  wrap.className = 'shooting-star-wrap';
+  wrap.style.cssText = `
+    position:fixed;
+    left:${startX}%; top:${startY}%;
+    pointer-events:none;
+    width:0; height:0;
+    z-index:500;
+  `;
+
+  // Streak: tail at origin (left), bright head extends to the right at `angleDeg`
+  // transform-origin:left center keeps the tail anchored while we rotate
+  const streak = document.createElement('div');
+  streak.className = 'shooting-star-streak';
+  streak.style.cssText = `
+    position:absolute;
+    width:${trailLen}px;
+    height:2px;
+    transform-origin: left center;
+    transform: rotate(${angleDeg}deg);
+    background: linear-gradient(
+      to right,
+      rgba(255,255,255,0)    0%,
+      rgba(180,210,255,0.15) 25%,
+      rgba(210,230,255,0.65) 65%,
+      rgba(255,255,255,1)    100%
+    );
+  `;
+
+  // Bright glowing pixel at the head (right/leading tip)
+  const head = document.createElement('div');
+  head.style.cssText = `
+    position:absolute;
+    right:-3px; top:-2px;
+    width:4px; height:4px;
+    background:#fff;
+    box-shadow: 0 0 6px 2px rgba(180,220,255,0.9);
+  `;
+  streak.appendChild(head);
+  wrap.appendChild(streak);
+  document.body.appendChild(wrap);
+
+  // ── Animate via Web Animations API ──
+  const dx = Math.cos(angleRad) * travelPx;
+  const dy = Math.sin(angleRad) * travelPx;
+
+  // Move the wrapper across the screen
+  wrap.animate([
+    { transform: 'translate(0, 0)' },
+    { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)` }
+  ], { duration: dur, easing: 'linear', fill: 'forwards' });
+
+  // Fade the streak in then out
+  streak.animate([
+    { opacity: 0 },
+    { opacity: 0,   offset: 0.05 },
+    { opacity: 1,   offset: 0.12 },
+    { opacity: 1,   offset: 0.80 },
+    { opacity: 0,   offset: 1 }
+  ], { duration: dur, easing: 'linear', fill: 'forwards' });
+
+  // Clean up
+  setTimeout(() => wrap.remove(), dur + 150);
+
+  // Schedule next: 5–10 s later
+  setTimeout(launchShootingStar, 5000 + Math.random() * 5000);
+}
+
+// First shooting star: 2–4 s after page load
+setTimeout(launchShootingStar, 2000 + Math.random() * 2000);
+
 // ── Boot ─────────────────────────────────────────────────────
 // Call init() immediately since script is at end of body
 init();
