@@ -16,7 +16,7 @@ const QUEST_TYPES = [
 
 // ── App State ────────────────────────────────────────────────
 let tasks         = [];
-let currentFilter = 'all';;
+let currentFilter = 'all';
 
 // ── DOM References ───────────────────────────────────────────
 const taskInput    = document.getElementById('task-input');
@@ -467,10 +467,108 @@ function launchUFO() {
   requestAnimationFrame(frame);
 }
 
+// ── Starfield ────────────────────────────────────────────────
+function buildStarfield() {
+  const container = document.querySelector('.bg-deco');
+  if (!container) return;
+
+  // Colour palette from the reference image
+  const STAR_COLORS = [
+    '#ffffff', '#ffffff', '#ffffff', '#ffffff', // most stars = pure white
+    '#c8d8ff', '#aac4ff',                       // cool blue-white
+    '#ffd8a0', '#ffcc80',                       // warm yellow-orange
+    '#ff9999', '#ff7070',                       // red giants
+    '#aaffcc', '#88ffdd',                       // faint green-cyan
+  ];
+
+  // Helper: pick a position with slight bias toward viewport edges
+  // so more stars land in the visible margins around the console panel
+  function starPos() {
+    // 60% of stars fully random, 40% biased to outer 20% of each edge
+    if (Math.random() < 0.4) {
+      const side = Math.floor(Math.random() * 4);
+      if (side === 0) return { x: Math.random() * 18,        y: Math.random() * 100 }; // left strip
+      if (side === 1) return { x: 82 + Math.random() * 18,   y: Math.random() * 100 }; // right strip
+      if (side === 2) return { x: Math.random() * 100,       y: Math.random() * 18  }; // top strip
+                      return { x: Math.random() * 100,       y: 82 + Math.random() * 18 }; // bottom strip
+    }
+    return { x: Math.random() * 100, y: Math.random() * 100 };
+  }
+
+  // ── Tiny dot stars (the dense field) ─────────────────────────
+  const DOT_COUNT = 280;
+  for (let i = 0; i < DOT_COUNT; i++) {
+    const el    = document.createElement('span');
+    const size  = [1, 1, 1, 1, 2, 2, 3][Math.floor(Math.random() * 7)]; // mostly 1px
+    const color = STAR_COLORS[Math.floor(Math.random() * STAR_COLORS.length)];
+    const dur   = (1.2 + Math.random() * 4.5).toFixed(2);   // 1.2s – 5.7s
+    const delay = (Math.random() * 5).toFixed(2);
+    const baseOp = (0.3 + Math.random() * 0.6).toFixed(2);  // 0.3 – 0.9
+    const pos   = starPos();
+
+    el.className = 'px-star';
+    el.style.cssText = `
+      left:${pos.x.toFixed(2)}%;
+      top:${pos.y.toFixed(2)}%;
+      width:${size}px; height:${size}px;
+      background:${color};
+      --base-op:${baseOp};
+      animation-duration:${dur}s;
+      animation-delay:-${delay}s;
+    `;
+    container.appendChild(el);
+  }
+
+  // ── Cross-flare stars (bright foreground stars) ───────────────
+  const CROSS_COUNT = 26;
+  const CROSS_COLORS = ['#ff6060','#ff9999','#ffffff','#c8d8ff','#ffd700','#aaffcc'];
+  for (let i = 0; i < CROSS_COUNT; i++) {
+    const el    = document.createElement('span');
+    const color = CROSS_COLORS[Math.floor(Math.random() * CROSS_COLORS.length)];
+    const size  = [6, 7, 8, 9, 10, 12][Math.floor(Math.random() * 6)];
+    const dur   = (2 + Math.random() * 3).toFixed(2);
+    const delay = (Math.random() * 4).toFixed(2);
+    const pos   = starPos();
+
+    el.className = 'px-cross-star';
+    el.style.cssText = `
+      left:${Math.min(Math.max(pos.x, 2), 97).toFixed(2)}%;
+      top:${Math.min(Math.max(pos.y, 2), 97).toFixed(2)}%;
+      --cross-color:${color};
+      --cross-size:${size}px;
+      animation-duration:${dur}s;
+      animation-delay:-${delay}s;
+    `;
+    container.appendChild(el);
+  }
+
+  // ── Ring stars (circled stars from the reference image) ───────
+  const RING_COUNT = 12;
+  const RING_COLORS = ['#ff7070','#ff9999','#c8d8ff','#aac4ff','#ffd700'];
+  for (let i = 0; i < RING_COUNT; i++) {
+    const el    = document.createElement('span');
+    const color = RING_COLORS[Math.floor(Math.random() * RING_COLORS.length)];
+    const dur   = (2.5 + Math.random() * 2.5).toFixed(2);
+    const delay = (Math.random() * 3).toFixed(2);
+    const pos   = starPos();
+
+    el.className = 'px-ring-star';
+    el.style.cssText = `
+      left:${Math.min(Math.max(pos.x, 3), 96).toFixed(2)}%;
+      top:${Math.min(Math.max(pos.y, 3), 96).toFixed(2)}%;
+      --ring-color:${color};
+      animation-duration:${dur}s;
+      animation-delay:-${delay}s;
+    `;
+    container.appendChild(el);
+  }
+}
+
+buildStarfield();
+
 // ── Boot ─────────────────────────────────────────────────────
 // Call init() immediately since script is at end of body
 init();
-
 
 // First UFO appears 10 s after page load; subsequent ones every 10 s after landing
 setTimeout(launchUFO, 10000);

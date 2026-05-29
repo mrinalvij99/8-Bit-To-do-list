@@ -102,6 +102,86 @@ body {
   50% { transform: scale(1.35); opacity: .95; }
 }
 
+/* ── Pixel Starfield ─────────────────────────────────────────── */
+
+/* Tiny dot stars — the dense field */
+.px-star {
+  position: absolute;
+  border-radius: 0;           /* keep them pixel-sharp */
+  image-rendering: pixelated;
+  opacity: var(--base-op, .6);
+  animation: pxTwinkle linear infinite;
+  pointer-events: none;
+}
+@keyframes pxTwinkle {
+  0%   { opacity: var(--base-op, .6); }
+  30%  { opacity: calc(var(--base-op, .6) * 0.15); }
+  55%  { opacity: var(--base-op, .6); }
+  78%  { opacity: calc(var(--base-op, .6) * 0.5); }
+  100% { opacity: var(--base-op, .6); }
+}
+
+/* Cross-flare bright stars — drawn with CSS pseudo-elements */
+.px-cross-star {
+  position: absolute;
+  width: var(--cross-size, 8px);
+  height: var(--cross-size, 8px);
+  transform: translate(-50%, -50%);
+  animation: pxCrossTwinkle steps(4) infinite;
+  pointer-events: none;
+}
+.px-cross-star::before,
+.px-cross-star::after {
+  content: '';
+  position: absolute;
+  background: var(--cross-color, #ff6060);
+  image-rendering: pixelated;
+}
+/* Horizontal bar of the cross */
+.px-cross-star::before {
+  width: 100%;
+  height: 2px;
+  top: 50%; left: 0;
+  transform: translateY(-50%);
+}
+/* Vertical bar of the cross */
+.px-cross-star::after {
+  height: 100%;
+  width: 2px;
+  left: 50%; top: 0;
+  transform: translateX(-50%);
+}
+@keyframes pxCrossTwinkle {
+  0%,100% { opacity: .9; transform: translate(-50%,-50%) scale(1); }
+  25%     { opacity: .2; transform: translate(-50%,-50%) scale(.7); }
+  50%     { opacity: 1;  transform: translate(-50%,-50%) scale(1.15); }
+  75%     { opacity: .5; transform: translate(-50%,-50%) scale(.85); }
+}
+
+/* Ring stars — a dot inside a thin circle */
+.px-ring-star {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--ring-color, #ff7070);
+  border-radius: 50%;
+  animation: pxRingPulse steps(3) infinite;
+  pointer-events: none;
+}
+.px-ring-star::after {
+  content: '';
+  position: absolute;
+  width: 2px; height: 2px;
+  background: var(--ring-color, #ff7070);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+}
+@keyframes pxRingPulse {
+  0%,100% { opacity: .8; transform: translate(-50%,-50%) scale(1); }
+  50%     { opacity: .2; transform: translate(-50%,-50%) scale(.8); }
+}
+
 /* ── Console Screen ─────────────────────────────────────────── */
 .console-screen {
   position: relative;
