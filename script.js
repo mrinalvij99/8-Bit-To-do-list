@@ -591,7 +591,7 @@ function launchShootingStar() {
     left:${startX}%; top:${startY}%;
     pointer-events:none;
     width:0; height:0;
-    z-index:500;
+    z-index:5;
   `;
 
   // Streak: tail at origin (left), bright head extends to the right at `angleDeg`
