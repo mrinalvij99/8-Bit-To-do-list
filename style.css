@@ -136,16 +136,45 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 7px;
-  padding: 6px 10px;
+  font-size: 10px;
+  padding: 8px 12px;
   border: 2px solid var(--text-dim);
   background: rgba(0,0,0,.45);
   margin-bottom: 18px;
   letter-spacing: 1px;
 }
-.hud-lives { color: var(--magenta); letter-spacing: 6px; }
-.hud-level { color: var(--cyan); }
-.hud-score { color: var(--yellow); font-variant-numeric: tabular-nums; }
+.hud-lives { color: var(--magenta); letter-spacing: 10px; display: flex; align-items: center; gap: 0; flex: 1; }
+.hud-level { color: var(--cyan); flex: 0 0 auto; text-align: center; margin-left: 0px; }
+.hud-score { color: var(--yellow); font-variant-numeric: tabular-nums; flex: 1; text-align: right; }
+
+/* 8-bit heartbeat on HUD hearts */
+.hud-heart {
+  display: inline-block;
+}
+.hud-heart:nth-child(1) { animation: heartbeat1 1.8s steps(2) infinite; }
+.hud-heart:nth-child(2) { animation: heartbeat2 1.9s steps(2) infinite; }
+.hud-heart:nth-child(3) { animation: heartbeat3 2s steps(2) infinite; }
+
+@keyframes heartbeat1 {
+  0%,100% { transform: scale(1);    color: var(--magenta); }
+  25%      { transform: scale(1.4);  color: #ff80b0; }
+  50%      { transform: scale(1);    color: var(--magenta); }
+  75%      { transform: scale(1.25); color: #ff60a0; }
+}
+
+@keyframes heartbeat2 {
+  0%,100% { transform: scale(1);    color: var(--magenta); }
+  30%      { transform: scale(1.35); color: #ff80b0; }
+  55%      { transform: scale(1);    color: var(--magenta); }
+  80%      { transform: scale(1.3);  color: #ff60a0; }
+}
+
+@keyframes heartbeat3 {
+  0%,100% { transform: scale(1);    color: var(--magenta); }
+  20%      { transform: scale(1.45); color: #ff80b0; }
+  45%      { transform: scale(1);    color: var(--magenta); }
+  70%      { transform: scale(1.35); color: #ff60a0; }
+}
 
 /* ── Game Header ────────────────────────────────────────────── */
 .game-header {
@@ -186,6 +215,7 @@ body {
   letter-spacing: 2px;
   opacity: .75;
   margin-bottom: 8px;
+  text-transform: capitalize;
 }
 
 /* ── Stats Bar ──────────────────────────────────────────────── */

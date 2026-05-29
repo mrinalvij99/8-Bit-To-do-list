@@ -16,7 +16,7 @@ const QUEST_TYPES = [
 
 // ── App State ────────────────────────────────────────────────
 let tasks         = [];
-let currentFilter = 'all';
+let currentFilter = 'all';;
 
 // ── DOM References ───────────────────────────────────────────
 const taskInput    = document.getElementById('task-input');
@@ -31,8 +31,20 @@ const totalCount   = document.getElementById('total-count');
 
 // ── Initialization ───────────────────────────────────────────
 function init() {
+  // Set filter BEFORE loading and rendering anything
+  currentFilter = 'all';
+
   loadTasks();
   bindEvents();
+
+  // Update button states to match the filter
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    const isActive = btn.dataset.filter === 'all';
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+  });
+
+  // Render with the filter already set
   render();
 }
 
@@ -41,7 +53,10 @@ function bindEvents() {
   addBtn.addEventListener('click', handleAdd);
 
   taskInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') handleAdd();
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleAdd();
+    }
   });
 
   // Filter buttons — delegate via querySelectorAll
@@ -61,9 +76,13 @@ function setFilter(filter, activeBtn) {
 }
 
 function getFilteredTasks() {
-  if (currentFilter === 'active')    return tasks.filter(t => !t.completed);
-  if (currentFilter === 'completed') return tasks.filter(t =>  t.completed);
-  return tasks;
+  if (currentFilter === 'active') {
+    return tasks.filter(t => t.completed !== true);
+  }
+  if (currentFilter === 'completed') {
+    return tasks.filter(t => t.completed === true);
+  }
+  return tasks; // 'all' filter
 }
 
 // ── Add Task ─────────────────────────────────────────────────
@@ -235,6 +254,9 @@ function deleteTask(id) {
 
 // ── Render ───────────────────────────────────────────────────
 function render() {
+  // Ensure currentFilter is set properly
+  if (!currentFilter) currentFilter = 'active';
+
   const filtered = getFilteredTasks();
 
   if (filtered.length === 0) {
@@ -242,7 +264,12 @@ function render() {
     emptyState.removeAttribute('hidden');
   } else {
     emptyState.setAttribute('hidden', '');
-    questList.innerHTML = filtered.map(buildTaskHTML).join('');
+    // Extra safety: filter out completed tasks if currentFilter is 'active'
+    let tasksToRender = filtered;
+    if (currentFilter === 'active') {
+      tasksToRender = filtered.filter(t => t.completed !== true);
+    }
+    questList.innerHTML = tasksToRender.map(buildTaskHTML).join('');
 
     // Attach interaction listeners to newly created elements
     questList.querySelectorAll('.quest-check').forEach(cb => {
@@ -441,7 +468,9 @@ function launchUFO() {
 }
 
 // ── Boot ─────────────────────────────────────────────────────
-document.addEventListener('DOMContentLoaded', init);
+// Call init() immediately since script is at end of body
+init();
+
 
 // First UFO appears 10 s after page load; subsequent ones every 10 s after landing
 setTimeout(launchUFO, 10000);

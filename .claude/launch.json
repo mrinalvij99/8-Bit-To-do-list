@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "journal-app",
+      "runtimeExecutable": "ruby",
+      "runtimeArgs": ["-run", "-e", "httpd", "--", "-p", "3456", "/tmp/journal-app"],
+      "port": 3456
+    },
+    {
+      "name": "quest-log",
+      "runtimeExecutable": "ruby",
+      "runtimeArgs": ["-run", "-e", "httpd", "--", "-p", "8080", "/tmp/quest-log-fresh"],
+      "port": 8080
+    }
+  ]
+}

@@ -1267,13 +1267,82 @@
     min-width: 32px;
     text-align: center;
   }
+
+  /* Cover Editor Toolbar */
+  .cover-editor-toolbar {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    width: 280px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    z-index: 2000;
+    font-family: 'Caveat', cursive;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+
+  .cover-editor-toolbar h3 {
+    font-size: 1.1rem;
+    color: #333;
+    margin-bottom: 8px;
+  }
+
+  .asset-category-btn {
+    padding: 8px 12px !important;
+    background: rgba(0,0,0,0.05) !important;
+    border: 1px solid rgba(0,0,0,0.1) !important;
+    border-radius: 12px !important;
+    cursor: pointer !important;
+    font-size: 0.9rem !important;
+    transition: all 0.2s !important;
+    font-family: 'Caveat', cursive !important;
+    color: #333 !important;
+  }
+
+  .asset-category-btn:hover {
+    background: rgba(0,0,0,0.08) !important;
+    transform: translateY(-1px);
+  }
+
+  .asset-category-btn.active {
+    background: rgba(233, 30, 99, 0.15) !important;
+    border-color: rgba(233, 30, 99, 0.3) !important;
+  }
+
+  /* Cover Editor Canvas */
+  .cover-editor-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+  }
+
+  .cover-asset {
+    transition: box-shadow 0.2s ease;
+  }
+
+  .cover-asset:hover {
+    box-shadow: 0 0 8px rgba(0,0,0,0.1);
+  }
+
+  .cover-asset.selected {
+    border-color: rgba(233, 30, 99, 0.8) !important;
+    box-shadow: 0 0 12px rgba(233, 30, 99, 0.3);
+    background: rgba(255, 240, 245, 0.9) !important;
+  }
+
+  .cover-asset.dragging {
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    z-index: 20 !important;
+  }
 </style>
 </head>
 <body>
 
 <!-- INTRO SCREEN -->
 <div id="intro-screen">
-  <div class="diary-closed" id="diary-closed-btn">
+  <div class="diary-closed" id="diary-closed-view">
     <div class="diary-cover">
       <div class="diary-spine"></div>
       <div class="diary-title-area">
@@ -1290,7 +1359,10 @@
       </div>
       <div class="diary-ribbon"></div>
     </div>
-    <div class="click-hint">tap to open your diary</div>
+    <div class="intro-button-group" style="margin-top: 24px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+      <button id="open-diary-btn" onclick="openDiary()" style="padding: 10px 20px; background: rgba(255,255,255,0.25); border: 1px solid rgba(255,255,255,0.5); color: white; border-radius: 24px; cursor: pointer; font-family: 'Caveat', cursive; font-size: 1.1rem; transition: all 0.2s ease;">📖 Open Diary</button>
+      <button id="edit-cover-btn" onclick="enterCoverEditorMode()" style="padding: 10px 20px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); color: rgba(255,255,255,0.9); border-radius: 24px; cursor: pointer; font-family: 'Caveat', cursive; font-size: 1.1rem; transition: all 0.2s ease;">✏️ Edit Cover</button>
+    </div>
   </div>
 </div>
 
@@ -1393,10 +1465,39 @@
       <button class="tool-btn" onclick="duplicateSelected()">
         📋<span class="tooltip">Duplicate</span>
       </button>
+      <div class="toolbar-sep"></div>
+      <button class="tool-btn" onclick="closeDiary()">
+        🚪<span class="tooltip">Close Diary</span>
+      </button>
     </div>
 
   </div>
 
+</div>
+
+<!-- Cover Customization Panel -->
+<div class="floating-panel" id="cover-panel">
+  <div class="panel-title">📖 Customize Cover <button class="panel-close" onclick="closePanel('cover-panel')">×</button></div>
+  <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+    <div>
+      <label style="display: block; margin-bottom: 6px; font-size: 0.9rem;">Diary Title:</label>
+      <input type="text" id="cover-title-input" placeholder="My Diary" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: 'Dancing Script', cursive; font-size: 1.2rem;">
+    </div>
+    <div>
+      <label style="display: block; margin-bottom: 6px; font-size: 0.9rem;">Subtitle:</label>
+      <input type="text" id="cover-subtitle-input" placeholder="✨ click to open ✨" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-family: 'Caveat', cursive;">
+    </div>
+    <div>
+      <label style="display: block; margin-bottom: 6px; font-size: 0.9rem;">Decorations (4 emojis for corners):</label>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <input type="text" id="cover-emoji-tl" placeholder="🌸" maxlength="2" style="padding: 8px; text-align: center; font-size: 1.2rem; border: 1px solid #ddd; border-radius: 4px;">
+        <input type="text" id="cover-emoji-tr" placeholder="🌷" maxlength="2" style="padding: 8px; text-align: center; font-size: 1.2rem; border: 1px solid #ddd; border-radius: 4px;">
+        <input type="text" id="cover-emoji-bl" placeholder="🍃" maxlength="2" style="padding: 8px; text-align: center; font-size: 1.2rem; border: 1px solid #ddd; border-radius: 4px;">
+        <input type="text" id="cover-emoji-br" placeholder="🌹" maxlength="2" style="padding: 8px; text-align: center; font-size: 1.2rem; border: 1px solid #ddd; border-radius: 4px;">
+      </div>
+    </div>
+    <button onclick="saveCoverCustomization()" style="padding: 10px; background: var(--pink-accent); color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Save Customization</button>
+  </div>
 </div>
 
 <!-- ── FLOATING PANELS ── -->
@@ -1495,6 +1596,7 @@
 // STATE
 // ═══════════════════════════════════════════════
 let currentSpread = 0;
+let coverEditorMode = false;
 
 // ── MONTH / PAGE STRUCTURE ──────────────────────
 const MONTHS = [
@@ -1607,10 +1709,11 @@ const POSTIT_COLORS = [
 // INDEXEDDB (DEXIE-LIKE SIMPLE WRAPPER)
 // ═══════════════════════════════════════════════
 let db;
+let dbPromise;
 
 async function initDB() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open('MyDiaryDB', 1);
+  dbPromise = new Promise((resolve, reject) => {
+    const request = indexedDB.open('MyDiaryDB', 2);
     request.onerror = () => reject(request.error);
     request.onsuccess = () => { db = request.result; resolve(db); };
     request.onupgradeneeded = (e) => {
@@ -1621,8 +1724,12 @@ async function initDB() {
       if (!d.objectStoreNames.contains('htmlElements')) {
         d.createObjectStore('htmlElements', { keyPath: 'pageId' });
       }
+      if (!d.objectStoreNames.contains('metadata')) {
+        d.createObjectStore('metadata', { keyPath: 'key' });
+      }
     };
   });
+  return dbPromise;
 }
 
 async function savePage(pageId, canvasJSON, htmlContent) {
@@ -1698,6 +1805,42 @@ function setupCanvasEvents(canvas, side) {
     activeCanvas = canvas;
     document.getElementById('page-left').classList.toggle('active-canvas', side === 'left');
     document.getElementById('page-right').classList.toggle('active-canvas', side === 'right');
+  });
+
+  // Cross-page dragging for Fabric objects (stickers, text)
+  canvas.on('object:modified', (opt) => {
+    if (!opt.target) return;
+    const obj = opt.target;
+    const pageWidth = canvas.width;
+    const otherCanvas = side === 'left' ? canvasRight : canvasLeft;
+    const otherSide = side === 'left' ? 'right' : 'left';
+
+    // Check if object crossed page boundary
+    if (side === 'left' && obj.left >= pageWidth * 0.8) {
+      // Moving from left to right
+      obj.left -= pageWidth;
+      canvas.remove(obj);
+      otherCanvas.add(obj);
+      otherCanvas.renderAll();
+    } else if (side === 'right' && obj.left <= -pageWidth * 0.2) {
+      // Moving from right to left
+      obj.left += pageWidth;
+      canvas.remove(obj);
+      otherCanvas.add(obj);
+      otherCanvas.renderAll();
+    } else if (side === 'left' && obj.left < 0) {
+      // Moved far left, wrap to right
+      obj.left += pageWidth;
+      canvas.remove(obj);
+      otherCanvas.add(obj);
+      otherCanvas.renderAll();
+    } else if (side === 'right' && obj.left > pageWidth) {
+      // Moved far right, wrap to left
+      obj.left -= pageWidth;
+      canvas.remove(obj);
+      otherCanvas.add(obj);
+      otherCanvas.renderAll();
+    }
   });
 
   // Autosave on modifications
@@ -2035,6 +2178,10 @@ function restoreHtmlElements(json, side) {
       if (el) {
         container.appendChild(el);
         makeDraggable(el, side);
+        makeResizable(el, side);
+        if (el.dataset.type === 'washi') {
+          makeRotatable(el);
+        }
         (side === 'left' ? htmlElementsLeft : htmlElementsRight).push(el);
       }
     });
@@ -2063,9 +2210,11 @@ function removeHtmlElement(el, side) {
 function makeDraggable(el, side) {
   let startX, startY, origLeft, origTop;
   let isDragging = false;
+  let currentSide = side;
 
   el.addEventListener('mousedown', (e) => {
     if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+    if (e.target.classList && e.target.classList.contains('rotate-handle')) return;
     if (e.button !== 0) return;
     isDragging = true;
     startX = e.clientX;
@@ -2081,14 +2230,58 @@ function makeDraggable(el, side) {
     if (!isDragging) return;
     const dx = e.clientX - startX;
     const dy = e.clientY - startY;
-    el.style.left = (origLeft + dx) + 'px';
-    el.style.top = (origTop + dy) + 'px';
+    const newLeft = origLeft + dx;
+    const newTop = origTop + dy;
+    el.style.left = newLeft + 'px';
+    el.style.top = newTop + 'px';
   });
 
   window.addEventListener('mouseup', () => {
     if (isDragging) {
       isDragging = false;
       el.style.zIndex = 30;
+
+      const pw = document.getElementById('pages-area').offsetWidth / 2;
+      const computedLeft = parseInt(window.getComputedStyle(el).left) || 0;
+
+      // Determine final page side based on position
+      let finalSide = currentSide;
+      let finalLeft = computedLeft;
+
+      if (currentSide === 'left' && computedLeft > pw * 0.8) {
+        finalSide = 'right';
+        finalLeft = computedLeft - pw;
+      } else if (currentSide === 'right' && computedLeft < -pw * 0.2) {
+        finalSide = 'left';
+        finalLeft = computedLeft + pw;
+      } else if (currentSide === 'left' && computedLeft < 0) {
+        finalSide = 'right';
+        finalLeft = computedLeft + pw;
+      } else if (currentSide === 'right' && computedLeft > pw) {
+        finalSide = 'left';
+        finalLeft = computedLeft - pw;
+      }
+
+      // Move to other page if needed
+      if (finalSide !== currentSide) {
+        const oldArr = currentSide === 'left' ? htmlElementsLeft : htmlElementsRight;
+        const newArr = finalSide === 'left' ? htmlElementsLeft : htmlElementsRight;
+        const idx = oldArr.indexOf(el);
+        if (idx > -1) oldArr.splice(idx, 1);
+        newArr.push(el);
+
+        const oldContainer = getHtmlContainer(currentSide);
+        const newContainer = getHtmlContainer(finalSide);
+        el.remove();
+        newContainer.appendChild(el);
+        el.style.left = finalLeft + 'px';
+        currentSide = finalSide;
+      }
+
+      const arr = currentSide === 'left' ? htmlElementsLeft : htmlElementsRight;
+      if (!arr.includes(el)) {
+        arr.push(el);
+      }
       autoSave();
     }
   });
@@ -2098,7 +2291,7 @@ function makeDraggable(el, side) {
     e.preventDefault();
     e.stopPropagation();
     if (confirm('Remove this element?')) {
-      removeHtmlElement(el, side);
+      removeHtmlElement(el, currentSide);
     }
   });
 }
@@ -2276,6 +2469,10 @@ function addGifToPage(url) {
 }
 
 function makeResizable(el, side) {
+  // Remove any existing resize handles
+  const existingHandles = el.querySelectorAll('div[style*="se-resize"]');
+  existingHandles.forEach(h => h.remove());
+
   const handle = document.createElement('div');
   handle.style.cssText = `
     position:absolute;
@@ -2314,6 +2511,64 @@ function makeResizable(el, side) {
   });
 }
 
+function makeRotatable(el) {
+  // Remove any existing rotate handles
+  const existingRotateHandles = el.querySelectorAll('.rotate-handle');
+  existingRotateHandles.forEach(h => h.remove());
+
+  const handle = document.createElement('div');
+  handle.className = 'rotate-handle';
+  handle.style.cssText = `
+    position:absolute;
+    top:-6px;right:-6px;
+    width:14px;height:14px;
+    background:rgba(76,175,80,0.6);
+    border-radius:50%;
+    cursor:grab;
+    z-index:100;
+  `;
+  el.appendChild(handle);
+
+  let startX, startY, startAngle = 0;
+  const rect = el.getBoundingClientRect();
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+
+  handle.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    handle.style.cursor = 'grabbing';
+    startX = e.clientX;
+    startY = e.clientY;
+    startAngle = parseInt(el.dataset.rotation || 0);
+
+    const onMove = (e) => {
+      const rect = el.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const angle1 = Math.atan2(startY - cy, startX - cx) * 180 / Math.PI;
+      const angle2 = Math.atan2(e.clientY - cy, e.clientX - cx) * 180 / Math.PI;
+      const newAngle = (startAngle + (angle2 - angle1)) % 360;
+      el.dataset.rotation = newAngle;
+      el.style.transform = `rotate(${newAngle}deg)`;
+    };
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      handle.style.cursor = 'grab';
+      autoSave();
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  });
+
+  // Initialize rotation from dataset
+  const rotation = parseInt(el.dataset.rotation || 0);
+  if (rotation) {
+    el.style.transform = `rotate(${rotation}deg)`;
+  }
+}
+
 // ═══════════════════════════════════════════════
 // WASHI TAPE
 // ═══════════════════════════════════════════════
@@ -2337,6 +2592,8 @@ function addWashiToPage(tape) {
   const el = document.createElement('div');
   el.dataset.type = 'washi';
   el.className = 'washi-rendered';
+  const initialRotation = (Math.random()-0.5) * 4;
+  el.dataset.rotation = initialRotation;
   el.style.cssText = `
     position:absolute;
     left:20px;
@@ -2346,12 +2603,14 @@ function addWashiToPage(tape) {
     background:${tape.pattern};
     opacity:0.75;
     border-radius:2px;
-    transform:rotate(${(Math.random()-0.5) * 4}deg);
+    transform:rotate(${initialRotation}deg);
     cursor:move;
     z-index:25;
     box-shadow:0 2px 6px rgba(0,0,0,0.08);
   `;
   addHtmlElement(el, side);
+  makeResizable(el, side);
+  makeRotatable(el);
   showToast('🎀 Washi tape placed!');
   closePanel('washi-panel');
 }
@@ -2785,9 +3044,8 @@ document.getElementById('diary-closed-btn').addEventListener('click', async () =
   }, 400);
 });
 
-// Navigation
-document.getElementById('nav-prev').addEventListener('click', goPrev);
-document.getElementById('nav-next').addEventListener('click', goNext);
+// Navigation event listeners are now attached in openDiary() after the UI is fully loaded
+// (Previously tried to attach them here but buttons didn't exist yet)
 
 // ═══════════════════════════════════════════════
 // RESIZE HANDLER
@@ -2810,6 +3068,698 @@ setInterval(async () => {
     await autoSave();
   }
 }, 10000);
+
+// ═══════════════════════════════════════════════
+// COVER EDITOR FUNCTIONS
+// ═══════════════════════════════════════════════
+
+// ═══════════════════════════════════════════════
+// DIARY CLOSE & COVER CUSTOMIZATION
+// ═══════════════════════════════════════════════
+async function closeDiary() {
+  // Save current spread first
+  await saveCurrentSpread();
+
+  // Animate notebook closing
+  const notebook = document.getElementById('notebook');
+  notebook.classList.remove('opening');
+
+  setTimeout(() => {
+    // Hide app
+    const app = document.getElementById('app');
+    app.classList.remove('visible');
+
+    // Show intro
+    document.getElementById('intro-screen').classList.remove('hidden');
+
+    // Apply saved cover customizations
+    loadCoverCustomization();
+  }, 400);
+}
+
+async function saveCoverCustomization() {
+  const customization = {
+    key: 'coverCustomization',
+    title: document.getElementById('cover-title-input').value || 'My Diary',
+    subtitle: document.getElementById('cover-subtitle-input').value || '✨ click to open ✨',
+    emojis: {
+      tl: document.getElementById('cover-emoji-tl').value || '🌸',
+      tr: document.getElementById('cover-emoji-tr').value || '🌷',
+      bl: document.getElementById('cover-emoji-bl').value || '🍃',
+      br: document.getElementById('cover-emoji-br').value || '🌹'
+    }
+  };
+
+  // Ensure database is ready
+  await dbPromise;
+
+  return new Promise((resolve) => {
+    const tx = db.transaction(['metadata'], 'readwrite');
+    tx.objectStore('metadata').put(customization);
+    tx.oncomplete = () => {
+      // Apply customization immediately
+      applyCustomization(customization);
+      showToast('✨ Cover customization saved!');
+      closePanel('cover-panel');
+      resolve();
+    };
+  });
+}
+
+async function loadCoverCustomization() {
+  // Ensure database is ready
+  if (dbPromise) {
+    try {
+      await dbPromise;
+    } catch (e) {
+      console.warn('DB not ready for cover customization:', e);
+      return;
+    }
+  }
+
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(['metadata'], 'readonly');
+      const req = tx.objectStore('metadata').get('coverCustomization');
+
+      req.onsuccess = () => {
+        const customization = req.result;
+        try {
+          if (customization) {
+            applyCustomization(customization);
+            // Also populate the input fields for editing (only if they exist)
+            const titleInput = document.getElementById('cover-title-input');
+            const subtitleInput = document.getElementById('cover-subtitle-input');
+            const emojiTl = document.getElementById('cover-emoji-tl');
+            const emojiTr = document.getElementById('cover-emoji-tr');
+            const emojiBl = document.getElementById('cover-emoji-bl');
+            const emojiBr = document.getElementById('cover-emoji-br');
+
+            if (titleInput) titleInput.value = customization.title;
+            if (subtitleInput) subtitleInput.value = customization.subtitle;
+            if (emojiTl) emojiTl.value = customization.emojis.tl;
+            if (emojiTr) emojiTr.value = customization.emojis.tr;
+            if (emojiBl) emojiBl.value = customization.emojis.bl;
+            if (emojiBr) emojiBr.value = customization.emojis.br;
+          }
+        } catch (e) {
+          console.warn('Could not apply customization:', e);
+        }
+        resolve();
+      };
+
+      req.onerror = () => {
+        console.warn('Could not load customization:', req.error);
+        resolve();
+      };
+    } catch (e) {
+      console.warn('Error in loadCoverCustomization:', e);
+      resolve();
+    }
+  });
+}
+
+function applyCustomization(customization) {
+  // Update cover title
+  document.querySelector('.diary-title').textContent = customization.title;
+
+  // Update cover subtitle
+  document.querySelector('.diary-subtitle').textContent = customization.subtitle;
+
+  // Update decorative emojis
+  const corners = document.querySelectorAll('.cover-corner');
+  corners[0].textContent = customization.emojis.tl; // tl
+  corners[1].textContent = customization.emojis.tr; // tr
+  corners[2].textContent = customization.emojis.bl; // bl
+  corners[3].textContent = customization.emojis.br; // br
+}
+
+// ═══════════════════════════════════════════════
+// DIARY OPENING & COVER EDITOR MODE
+// ═══════════════════════════════════════════════
+
+async function openDiary() {
+  try {
+    console.log('[openDiary] Starting...');
+
+    if (coverEditorMode) {
+      console.log('[openDiary] Exiting cover editor mode');
+      // Exit cover editor mode first
+      try {
+        await saveCoverAssets();
+      } catch (e) {
+        console.warn('[openDiary] Error saving cover assets:', e);
+      }
+      coverEditorMode = false;
+      document.getElementById('cover-editor-toolbar')?.remove();
+      document.getElementById('cover-editor-canvas')?.remove();
+    }
+
+    // Lock animation
+    const diaryView = document.getElementById('diary-closed-view');
+    if (diaryView) {
+      diaryView.style.transform = 'scale(0.95) rotateZ(2deg)';
+      diaryView.style.transition = 'transform 0.15s ease';
+    }
+
+    // Wait for lock animation
+    await new Promise(r => setTimeout(r, 150));
+
+    // Hide intro - IMMEDIATELY
+    console.log('[openDiary] Hiding intro screen');
+    document.getElementById('intro-screen').classList.add('hidden');
+
+    // Show app - IMMEDIATELY (don't wait for initialization)
+    console.log('[openDiary] Showing app');
+    const app = document.getElementById('app');
+    app.classList.add('visible');
+
+  // Animate notebook opening
+  const notebook = document.getElementById('notebook');
+  notebook.classList.add('opening');
+
+  // Init everything in background - don't block UI
+  try {
+    // Wait two frames so layout is computed before reading dimensions
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+    // Initialize database
+    if (!db) {
+      await initDB();
+    }
+
+    // Initialize canvases and UI
+    if (typeof initCanvases === 'function') initCanvases();
+    if (typeof renderTabs === 'function') renderTabs();
+    if (typeof renderWashiOptions === 'function') renderWashiOptions();
+    if (typeof renderPostitColors === 'function') renderPostitColors();
+
+    const canvasL = document.getElementById('canvas-wrapper-left');
+    const canvasR = document.getElementById('canvas-wrapper-right');
+    if (canvasL && typeof setupDragDrop === 'function') setupDragDrop(canvasL, 'left');
+    if (canvasR && typeof setupDragDrop === 'function') setupDragDrop(canvasR, 'right');
+
+    // Load first spread
+    if (typeof loadSpread === 'function') await loadSpread(0);
+    if (typeof updateNavUI === 'function') updateNavUI();
+    if (typeof setTool === 'function') setTool('select');
+
+    // Attach navigation event listeners (do this after UI is loaded)
+    const navPrevBtn = document.getElementById('nav-prev');
+    const navNextBtn = document.getElementById('nav-next');
+    if (navPrevBtn && typeof goPrev === 'function') {
+      navPrevBtn.addEventListener('click', goPrev);
+    }
+    if (navNextBtn && typeof goNext === 'function') {
+      navNextBtn.addEventListener('click', goNext);
+    }
+
+    showToast('✨ Welcome to your diary!');
+  } catch (e) {
+    console.error('[openDiary] Error during initialization:', e);
+    // Still show the diary even if initialization failed
+    showToast('⚠️ Diary opened with limited features');
+  }
+  } catch (outerError) {
+    console.error('[openDiary] OUTER ERROR:', outerError);
+    showToast('❌ Error opening diary');
+  }
+}
+
+async function enterCoverEditorMode() {
+  coverEditorMode = true;
+
+  // Create the cover editor toolbar in top-left
+  if (!document.getElementById('cover-editor-toolbar')) {
+    const toolbar = document.createElement('div');
+    toolbar.id = 'cover-editor-toolbar';
+    toolbar.className = 'cover-editor-toolbar';
+    toolbar.innerHTML = `
+      <div style="padding: 12px; border-bottom: 1px solid rgba(0,0,0,0.1);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <h3 style="margin: 0; font-size: 0.95rem; font-family: 'Caveat', cursive; font-weight: bold;">🎨 Edit Cover</h3>
+          <button onclick="exitCoverEditorMode()" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; padding: 0; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;">×</button>
+        </div>
+        <div id="asset-categories" style="display: flex; flex-direction: column; gap: 8px;"></div>
+      </div>
+    `;
+    document.body.appendChild(toolbar);
+
+    // Render asset categories
+    renderCoverEditorAssets();
+  }
+
+  // Create the cover editor canvas overlay
+  if (!document.getElementById('cover-editor-canvas')) {
+    const canvas = document.createElement('div');
+    canvas.id = 'cover-editor-canvas';
+    canvas.className = 'cover-editor-canvas';
+    const diaryView = document.getElementById('diary-closed-view');
+    if (diaryView) {
+      diaryView.appendChild(canvas);
+    }
+
+    // Load any saved cover assets
+    await loadCoverAssets();
+  }
+
+  showToast('🎨 Edit your cover! Drag assets onto the diary.');
+}
+
+async function exitCoverEditorMode() {
+  if (coverEditorMode) {
+    await saveCoverAssets();
+    coverEditorMode = false;
+    document.getElementById('cover-editor-toolbar')?.remove();
+    document.getElementById('cover-editor-canvas')?.remove();
+    showToast('✨ Cover saved!');
+  }
+}
+
+function renderCoverEditorAssets() {
+  const container = document.getElementById('asset-categories');
+  if (!container) return;
+
+  container.innerHTML = `
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button class="asset-category-btn" onclick="toggleAssetCategory('emojis', this)" style="padding: 8px 12px; background: rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s;">😊 Emojis</button>
+      <button class="asset-category-btn" onclick="toggleAssetCategory('stickers', this)" style="padding: 8px 12px; background: rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s;">🌸 Stickers</button>
+      <button class="asset-category-btn" onclick="toggleAssetCategory('washi', this)" style="padding: 8px 12px; background: rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s;">🎀 Washi</button>
+      <button class="asset-category-btn" onclick="toggleAssetCategory('text', this)" style="padding: 8px 12px; background: rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s;">📝 Text</button>
+      <button class="asset-category-btn" onclick="toggleAssetCategory('image', this)" style="padding: 8px 12px; background: rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s;">🖼️ Image</button>
+    </div>
+    <div id="asset-items" style="display: none; padding-top: 8px; border-top: 1px solid rgba(0,0,0,0.1); margin-top: 8px; max-height: 300px; overflow-y: auto;"></div>
+  `;
+}
+
+function toggleAssetCategory(category, btn) {
+  const itemsDiv = document.getElementById('asset-items');
+  if (!itemsDiv) return;
+
+  if (!btn) btn = event?.target;
+  if (!btn) return;
+
+  const isOpen = itemsDiv.style.display !== 'none';
+
+  if (isOpen && btn.classList.contains('active')) {
+    itemsDiv.style.display = 'none';
+    btn.classList.remove('active');
+    return;
+  }
+
+  // Reset all buttons
+  document.querySelectorAll('.asset-category-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  // Render category items
+  itemsDiv.innerHTML = '';
+  itemsDiv.style.display = 'grid';
+
+  if (category === 'emojis') {
+    const emojis = ['😊', '🎉', '💕', '✨', '🌸', '🦋', '🌙', '⭐', '💫', '🌻', '🍀', '🎀', '💝', '🎂', '🎈', '🌈'];
+    itemsDiv.style.gridTemplateColumns = 'repeat(4, 1fr)';
+    emojis.forEach(emoji => {
+      const btn = document.createElement('button');
+      btn.textContent = emoji;
+      btn.style.cssText = 'padding: 10px; font-size: 1.5rem; background: none; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; cursor: pointer; transition: all 0.2s;';
+      btn.onmouseover = () => btn.style.background = 'rgba(0,0,0,0.05)';
+      btn.onmouseout = () => btn.style.background = 'none';
+      btn.onclick = () => addAssetToCover('emoji', emoji);
+      itemsDiv.appendChild(btn);
+    });
+  } else if (category === 'stickers') {
+    itemsDiv.style.gridTemplateColumns = 'repeat(4, 1fr)';
+    ['cute', 'nature', 'food', 'mood', 'scrap'].forEach(cat => {
+      if (STICKERS[cat]) {
+        STICKERS[cat].forEach(sticker => {
+          const btn = document.createElement('button');
+          // sticker is already an emoji string, not an object
+          btn.textContent = sticker;
+          btn.style.cssText = 'padding: 10px; font-size: 1.5rem; background: none; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; cursor: pointer; transition: all 0.2s;';
+          btn.onmouseover = () => btn.style.background = 'rgba(0,0,0,0.05)';
+          btn.onmouseout = () => btn.style.background = 'none';
+          btn.onclick = () => addAssetToCover('sticker', sticker);
+          itemsDiv.appendChild(btn);
+        });
+      }
+    });
+  } else if (category === 'washi') {
+    itemsDiv.style.gridTemplateColumns = '1fr';
+    WASHI_TAPES.forEach(tape => {
+      const btn = document.createElement('button');
+      // Use 'label' property instead of 'name'
+      btn.textContent = tape.label || 'Washi Tape';
+      btn.style.cssText = 'padding: 10px 12px; background: rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.1); border-radius: 6px; cursor: pointer; text-align: left; transition: all 0.2s; font-size: 0.9rem;';
+      btn.onmouseover = () => btn.style.background = 'rgba(0,0,0,0.08)';
+      btn.onmouseout = () => btn.style.background = 'rgba(0,0,0,0.03)';
+      btn.onclick = () => addAssetToCover('washi', tape);
+      itemsDiv.appendChild(btn);
+    });
+  } else if (category === 'text') {
+    itemsDiv.style.gridTemplateColumns = '1fr';
+    const presets = ['Title', 'Subtitle', 'Custom...'];
+    presets.forEach(preset => {
+      const btn = document.createElement('button');
+      btn.textContent = preset;
+      btn.style.cssText = 'padding: 10px 12px; background: rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.1); border-radius: 6px; cursor: pointer; text-align: left; transition: all 0.2s; font-size: 0.9rem;';
+      btn.onmouseover = () => btn.style.background = 'rgba(0,0,0,0.08)';
+      btn.onmouseout = () => btn.style.background = 'rgba(0,0,0,0.03)';
+      btn.onclick = () => {
+        if (preset === 'Custom...') {
+          const text = prompt('Enter text for cover:');
+          if (text) addAssetToCover('text', text);
+        } else {
+          addAssetToCover('text', preset);
+        }
+      };
+      itemsDiv.appendChild(btn);
+    });
+  } else if (category === 'image') {
+    itemsDiv.style.gridTemplateColumns = '1fr';
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.style.cssText = 'padding: 10px 12px; background: rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.1); border-radius: 6px; cursor: pointer; font-size: 0.9rem;';
+    input.onchange = (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          addAssetToCover('image', event.target.result);
+        };
+        reader.readAsDataURL(file);
+      }
+    };
+    itemsDiv.appendChild(input);
+  }
+}
+
+function addAssetToCover(type, data) {
+  if (!coverEditorMode) return;
+
+  const canvas = document.getElementById('cover-editor-canvas');
+  if (!canvas) return;
+
+  const asset = document.createElement('div');
+  asset.className = 'cover-asset';
+  asset.style.cssText = `
+    position: absolute;
+    cursor: move;
+    user-select: none;
+    border: 2px dashed rgba(0,0,0,0.2);
+    padding: 8px;
+    background: rgba(255,255,255,0.8);
+    border-radius: 8px;
+    z-index: 10;
+  `;
+
+  if (type === 'emoji') {
+    asset.textContent = data;
+    asset.style.fontSize = '2rem';
+    asset.style.width = 'auto';
+    asset.style.height = 'auto';
+  } else if (type === 'sticker') {
+    asset.textContent = data;
+    asset.style.fontSize = '2rem';
+    asset.style.width = 'auto';
+    asset.style.height = 'auto';
+  } else if (type === 'washi') {
+    asset.style.width = '200px';
+    asset.style.height = '40px';
+    asset.style.opacity = '0.75';
+    // Use the pattern property from WASHI_TAPES, or fallback to bg color
+    if (data.pattern) {
+      asset.style.background = data.pattern;
+    } else {
+      asset.style.background = data.bg || '#fce4ec';
+    }
+  } else if (type === 'text') {
+    asset.textContent = data;
+    asset.style.fontSize = '1rem';
+    asset.style.width = 'auto';
+    asset.style.height = 'auto';
+    asset.style.padding = '8px 12px';
+    asset.style.background = 'rgba(255, 255, 255, 0.95)';
+    asset.style.fontFamily = 'Arial, sans-serif';
+    asset.style.color = '#333';
+  } else if (type === 'image') {
+    asset.style.width = '100px';
+    asset.style.height = '100px';
+    asset.style.backgroundImage = `url('${data}')`;
+    asset.style.backgroundSize = 'cover';
+    asset.style.backgroundPosition = 'center';
+    asset.style.background = `url('${data}') center/cover`;
+  }
+
+  // Will position after appending to DOM and rendering
+  let centerPosition = () => {
+    const canvasRect = canvas.getBoundingClientRect();
+    const assetWidth = asset.offsetWidth || 50;
+    const assetHeight = asset.offsetHeight || 50;
+    asset.style.left = (canvasRect.width / 2 - assetWidth / 2) + 'px';
+    asset.style.top = (canvasRect.height / 2 - assetHeight / 2) + 'px';
+  };
+
+  // Track drag state
+  let isDragging = false;
+  let offsetX = 0, offsetY = 0;
+
+  // Mousedown - start drag
+  asset.addEventListener('mousedown', (e) => {
+    if (e.target.closest('.resize-handle')) return; // Skip if clicking resize handle
+    isDragging = true;
+    const rect = asset.getBoundingClientRect();
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
+    asset.classList.add('dragging');
+    asset.style.cursor = 'grabbing';
+  });
+
+  // Mousemove - drag asset
+  const handleMouseMove = (e) => {
+    if (!isDragging || asset.parentElement !== canvas) return;
+    const canvasRect = canvas.getBoundingClientRect();
+    let x = e.clientX - canvasRect.left - offsetX;
+    let y = e.clientY - canvasRect.top - offsetY;
+
+    // Constrain within canvas
+    x = Math.max(0, Math.min(x, canvasRect.width - asset.offsetWidth));
+    y = Math.max(0, Math.min(y, canvasRect.height - asset.offsetHeight));
+
+    asset.style.left = x + 'px';
+    asset.style.top = y + 'px';
+  };
+
+  // Mouseup - end drag
+  const handleMouseUp = () => {
+    if (isDragging) {
+      isDragging = false;
+      asset.classList.remove('dragging');
+      asset.style.cursor = 'move';
+    }
+  };
+
+  // Add event listeners
+  document.addEventListener('mousemove', handleMouseMove);
+  document.addEventListener('mouseup', handleMouseUp);
+
+  // Click to select/deselect
+  asset.addEventListener('click', (e) => {
+    if (e.target.closest('.resize-handle')) return; // Skip if clicking resize handle
+    asset.classList.toggle('selected');
+  });
+
+  // Delete on Delete key
+  const handleKeyDown = (e) => {
+    if (asset.classList.contains('selected') && (e.key === 'Delete' || e.key === 'Backspace')) {
+      deleteAssetFromCover(asset);
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+    }
+  };
+  document.addEventListener('keydown', handleKeyDown);
+
+  // Store event handlers for cleanup
+  asset._mouseMove = handleMouseMove;
+  asset._mouseUp = handleMouseUp;
+  asset._keyDown = handleKeyDown;
+
+  // Make resizable
+  makeResizable(asset);
+
+  canvas.appendChild(asset);
+
+  // Position after appending to DOM
+  requestAnimationFrame(() => centerPosition());
+
+  showToast('✨ Asset added! Drag to move, resize corners, Delete to remove.');
+}
+
+function deleteAssetFromCover(asset) {
+  if (asset._mouseMove) document.removeEventListener('mousemove', asset._mouseMove);
+  if (asset._mouseUp) document.removeEventListener('mouseup', asset._mouseUp);
+  if (asset._keyDown) document.removeEventListener('keydown', asset._keyDown);
+  asset.remove();
+}
+
+async function saveCoverAssets() {
+  const canvas = document.getElementById('cover-editor-canvas');
+  if (!canvas || !db) return; // Safety check
+
+  const assets = [];
+  canvas.querySelectorAll('.cover-asset').forEach((el, idx) => {
+    assets.push({
+      id: `cover-asset-${idx}`,
+      html: el.outerHTML,
+      position: { x: el.style.left, y: el.style.top },
+      size: { width: el.style.width, height: el.style.height }
+    });
+  });
+
+  // Save to IndexedDB
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(['metadata'], 'readwrite');
+      tx.objectStore('metadata').put({
+        key: 'coverAssets',
+        assets
+      });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => {
+        console.warn('Error saving cover assets:', tx.error);
+        resolve(); // Don't block on this
+      };
+    } catch (e) {
+      console.warn('Could not save cover assets:', e);
+      resolve(); // Don't block on this
+    }
+  });
+}
+
+async function loadCoverAssets() {
+  // Only load if we're in cover editor mode
+  if (!coverEditorMode) return;
+
+  const canvas = document.getElementById('cover-editor-canvas');
+  if (!canvas || !db) return; // Safety check
+
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(['metadata'], 'readonly');
+      const req = tx.objectStore('metadata').get('coverAssets');
+
+    req.onsuccess = () => {
+      const result = req.result;
+      if (result && result.assets && Array.isArray(result.assets)) {
+        result.assets.forEach(assetData => {
+          try {
+            // Recreate asset from saved HTML
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = assetData.html;
+            const assetEl = tempDiv.firstElementChild;
+
+            if (assetEl) {
+              // Restore position and size
+              if (assetData.position) {
+                assetEl.style.left = assetData.position.x;
+                assetEl.style.top = assetData.position.y;
+              }
+              if (assetData.size) {
+                if (assetData.size.width) assetEl.style.width = assetData.size.width;
+                if (assetData.size.height) assetEl.style.height = assetData.size.height;
+              }
+
+              // Re-enable drag and resize functionality
+              let isDragging = false;
+              let offsetX = 0, offsetY = 0;
+
+              assetEl.addEventListener('mousedown', (e) => {
+                if (e.target.closest('.resize-handle')) return;
+                isDragging = true;
+                const rect = assetEl.getBoundingClientRect();
+                offsetX = e.clientX - rect.left;
+                offsetY = e.clientY - rect.top;
+                assetEl.classList.add('dragging');
+                assetEl.style.cursor = 'grabbing';
+              });
+
+              const handleMouseMove = (e) => {
+                if (!isDragging || assetEl.parentElement !== canvas) return;
+                const canvasRect = canvas.getBoundingClientRect();
+                let x = e.clientX - canvasRect.left - offsetX;
+                let y = e.clientY - canvasRect.top - offsetY;
+                x = Math.max(0, Math.min(x, canvasRect.width - assetEl.offsetWidth));
+                y = Math.max(0, Math.min(y, canvasRect.height - assetEl.offsetHeight));
+                assetEl.style.left = x + 'px';
+                assetEl.style.top = y + 'px';
+              };
+
+              const handleMouseUp = () => {
+                if (isDragging) {
+                  isDragging = false;
+                  assetEl.classList.remove('dragging');
+                  assetEl.style.cursor = 'move';
+                }
+              };
+
+              document.addEventListener('mousemove', handleMouseMove);
+              document.addEventListener('mouseup', handleMouseUp);
+
+              assetEl.addEventListener('click', (e) => {
+                if (e.target.closest('.resize-handle')) return;
+                assetEl.classList.toggle('selected');
+              });
+
+              const handleKeyDown = (e) => {
+                if (assetEl.classList.contains('selected') && (e.key === 'Delete' || e.key === 'Backspace')) {
+                  deleteAssetFromCover(assetEl);
+                  document.removeEventListener('keydown', handleKeyDown);
+                  document.removeEventListener('mousemove', handleMouseMove);
+                  document.removeEventListener('mouseup', handleMouseUp);
+                }
+              };
+              document.addEventListener('keydown', handleKeyDown);
+
+              assetEl._mouseMove = handleMouseMove;
+              assetEl._mouseUp = handleMouseUp;
+              assetEl._keyDown = handleKeyDown;
+
+              // Re-enable resizing
+              makeResizable(assetEl);
+
+              canvas.appendChild(assetEl);
+            }
+          } catch (e) {
+            console.warn('Failed to restore asset:', e);
+          }
+        });
+      }
+        resolve();
+      };
+
+      req.onerror = () => resolve(); // Fail silently
+    } catch (e) {
+      console.warn('Error in loadCoverAssets:', e);
+      resolve(); // Don't block on this
+    }
+  });
+}
+
+// Load customization on page init (minimal, non-blocking)
+window.addEventListener('load', () => {
+  // Don't initialize DB on page load - do it when user opens diary
+  // This prevents blocking the UI if IndexedDB has issues
+  console.log('Page loaded - DB will init on demand');
+
+  // Try to load customization in background if DB is ready
+  if (dbPromise) {
+    loadCoverCustomization().catch(e => {
+      console.warn('Background customization load failed:', e);
+      // This is non-critical, don't let it break the page
+    });
+  }
+});
 
 </script>
 </body>
